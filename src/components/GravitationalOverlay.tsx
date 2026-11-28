@@ -67,6 +67,8 @@ const FRAGMENT_SHADER = `
   uniform float uCrtX;           // 2.47 - 2.58s horizontal contraction (1.0 -> 0.005)
   uniform float uCrtLuminance;   // Phosphor intensity boost during compression
   uniform float uBlackout;       // 2.58 - 2.65s extinction into absolute black
+  uniform float uGlitch;         // monochrome signal breakup on the laptop display (tap -> absorption)
+  uniform float uFlash;          // tube overexposure flash at power-off
 
   varying vec2 vUv;
 
@@ -183,6 +185,29 @@ const FRAGMENT_SHADER = `
     float aspect = uResolution.x / max(uResolution.y, 1.0);
     vec2 uv = vUv;
 
+    // 0. Monochrome signal breakup on the laptop display. Starts the instant the
+    //    record is touched and keeps escalating until the room is swallowed.
+    vec2 gPanel = (vUv - uCenter) / uPanel;              // -1..1 across the display
+    float inDisplay = 1.0 - smoothstep(1.0, 1.04, max(abs(gPanel.x) * 0.97, abs(gPanel.y) * 0.9));
+    float g = uGlitch;
+    float tq = floor(uTime * 17.0);                      // the signal re-rolls 17x a second
+    float burst = step(0.62 - 0.45 * g, hash12(vec2(tq, 3.7)));
+    float gl = g * (0.4 + 0.6 * burst);
+    if (g > 0.001) {
+      float spill = smoothstep(0.6, 1.0, g) * 0.3;       // late interference bleeds into the room
+      float reach = mix(spill, 1.0, inDisplay);
+      float rows = mix(26.0, 74.0, hash12(vec2(tq, 9.1)));
+      float row = floor(gPanel.y * rows);
+      float tear = step(0.84 - 0.36 * gl, hash12(vec2(row, tq)))
+                 * (hash12(vec2(row * 1.7, tq + 1.0)) - 0.5);
+      vec2 blk = floor(gPanel * vec2(5.0, 9.0));
+      float blockShift = step(1.0 - 0.14 * gl, hash12(blk + tq * 1.3)) * (hash12(blk.yx + tq) - 0.5);
+      float jit = (hash12(vec2(floor(gPanel.y * 220.0), floor(uTime * 60.0))) - 0.5) * 0.06 * g;
+      float dx = (tear * 0.5 * gl + blockShift * 0.6 * gl + jit) * uPanel.x;
+      float dy = blockShift * 0.16 * gl * uPanel.y;
+      uv += vec2(dx, dy) * reach;
+    }
+
     // 1. 1990s Analog CRT Television Deflection Collapse (2.35s - 2.65s)
     float crtActive = step(0.0001, 1.0 - uCrtY) + step(0.0001, 1.0 - uCrtX);
     vec2 crtUv = uv;
@@ -258,14 +283,7 @@ const FRAGMENT_SHADER = `
 
     vec2 sampleUv = uCenter + vec2((bentDirA.x * warpedR) / aspect, bentDirA.y * warpedR);
 
-    // Refined optical chromatic dispersion strictly proportional to gravitational shear
-    float dispAmt = (c2 * 0.0065 + abs(impactDisp) * 0.22) * smoothstep(0.05, 0.65, r);
-    vec2 dispVec = vec2(bentDirA.x / aspect, bentDirA.y) * dispAmt;
-
-    vec3 envColor;
-    envColor.r = samplePhoto(sampleUv + dispVec).r;
-    envColor.g = samplePhoto(sampleUv).g;
-    envColor.b = samplePhoto(sampleUv - dispVec).b;
+    vec3 envColor = samplePhoto(sampleUv);
 
     // 3. Vacate original wall/desk footprints as individual objects detach (0.65 - 1.65s)
     if (uPlaquePull > 0.01) {
@@ -300,6 +318,24 @@ const FRAGMENT_SHADER = `
     vec4 plaqueObj = sampleAbsorbedObject(crtUv, uPlaqueZone, uPlaquePull, vec2(-0.06, 0.14), aspect);
     envColor = mix(envColor, plaqueObj.rgb, plaqueObj.a);
 
+    // 5. The display carries no colour: crushed luma, scanlines, rolling bar,
+    //    static and inverted slices. The room loses colour as it is pulled in.
+    float luma = dot(envColor, vec3(0.299, 0.587, 0.114));
+    envColor = mix(envColor, vec3(luma), 0.65 * uCollapse * (1.0 - inDisplay));
+    if (g > 0.001) {
+      vec3 mono = vec3(0.07 + pow(luma, 0.75) * (1.5 + 0.6 * gl));       // a lit tube, not a dead one
+      float scan = 0.8 + 0.2 * sin(vUv.y * uResolution.y * 1.7);
+      float roll = fract(uTime * 0.85);
+      float bar = exp(-pow((gPanel.y * 0.5 + 0.5 - roll) * 8.0, 2.0)) * 0.2 * g;
+      float n = hash12(floor(gl_FragCoord.xy * 0.5) + fract(uTime * 37.0) * 91.0);
+      mono = mix(mono, vec3(n * 0.85), 0.2 + 0.42 * gl * burst);    // grey snow, always on
+      float sliceRow = floor(gPanel.y * 22.0);
+      float inv = step(0.975 - 0.07 * gl, hash12(vec2(sliceRow, tq + 5.0))) * burst;
+      mono = mix(mono, 1.0 - mono, inv);
+      mono = mono * scan * (0.86 + 0.24 * hash12(vec2(tq, 1.0))) + bar;
+      envColor = mix(envColor, clamp(mono, 0.0, 1.0), inDisplay * smoothstep(0.0, 0.06, g));
+    }
+
     // 6. Apply Analog CRT Shutdown beam mask + luminous phosphor trace
     vec3 finalColor = envColor * scanMask;
     vec3 phosphorTint = vec3(0.96, 0.945, 0.91); // Authentic warm-white 1990s CRT P4 phosphor
@@ -308,6 +344,14 @@ const FRAGMENT_SHADER = `
       vec2 panel = abs(uv - uCenter) / uPanel;
       float displayMask = 1.0 - smoothstep(0.92, 1.0, max(panel.x, panel.y));
       finalColor *= displayMask;
+    }
+
+    // Power-off flash: the tube overexposes to white, then blooms past the bezel.
+    if (uFlash > 0.001) {
+      vec2 fp = vec2((vUv.x - uCenter.x) * aspect, vUv.y - uCenter.y);
+      float bloom = exp(-length(fp) * 6.0);
+      finalColor = mix(finalColor, vec3(1.0), uFlash * inDisplay);
+      finalColor += vec3(0.98, 0.97, 0.95) * uFlash * (bloom * 0.7 + 0.04);
     }
 
     // Authentic subtle monochrome grain during active collapse
@@ -497,6 +541,8 @@ export const GravitationalOverlay: React.FC<GravitationalOverlayProps> = ({
       uCrtX: { value: 1.0 },
       uCrtLuminance: { value: 0.0 },
       uBlackout: { value: 0.0 },
+      uGlitch: { value: 0.0 },
+      uFlash: { value: 0.0 },
     };
 
     const geometry = new THREE.PlaneGeometry(2, 2);
@@ -575,6 +621,8 @@ export const GravitationalOverlay: React.FC<GravitationalOverlayProps> = ({
       crtX: 1.0,
       crtLuminance: 0,
       blackout: 0,
+      glitch: 0,
+      flash: 0,
     };
 
     // Cubic Bezier control points for the vermilion G. disc curving into the monitor
@@ -662,6 +710,7 @@ export const GravitationalOverlay: React.FC<GravitationalOverlayProps> = ({
     // Start subtle gravitational low-frequency tension audio if sound enabled
     if (sfxEnabled) {
       analogAudio.playGravitationalTension(converge + 0.6);
+      analogAudio.playSignalGlitch(converge + 0.12);
     }
 
     const tl = gsap.timeline({
@@ -671,6 +720,11 @@ export const GravitationalOverlay: React.FC<GravitationalOverlayProps> = ({
         }
       },
     });
+
+    // 0. Touch = the signal breaks: a hard hit, a brief settle, then it never lets go.
+    tl.to(state, { glitch: 0.85, duration: 0.07, ease: 'power2.out' }, 0);
+    tl.to(state, { glitch: 0.38, duration: 0.5, ease: EASE_OUT }, 0.09);
+    tl.to(state, { glitch: 1, duration: converge - 0.6, ease: 'power2.in' }, 0.6);
 
     // 1. The record lifts off the wall and hangs (exponential ease-out: quick, then a soft settle).
     tl.to(state, { tension: 1, duration: 1.2, ease: EASE_OUT }, 0);
@@ -686,12 +740,18 @@ export const GravitationalOverlay: React.FC<GravitationalOverlayProps> = ({
     tl.to(state, { impactPulse: 1, duration: 0.45, ease: EASE_OUT }, converge - 0.45);
 
     // 4. Approved CRT power-off signature, then a short breath of black.
+    // Old-TV power-off: white flash, picture collapses to a line, the line to a dot,
+    // the dot's phosphor afterglow fades, then black.
     tl.call(() => { if (!disposed && sfxEnabled) analogAudio.playCrtShutdown(); }, [], shutdown);
-    tl.to(state, { crtY: 0.0045, crtLuminance: 1.35, duration: 0.22, ease: 'power3.in' }, shutdown);
-    tl.to(state, { crtX: 0.006, crtLuminance: 1.85, duration: 0.16, ease: 'power2.in' });
-    tl.to(state, { blackout: 1, crtLuminance: 0, duration: 0.12, ease: 'power2.out' });
+    tl.to(state, { flash: 1, duration: 0.05, ease: 'power2.out' }, shutdown);
+    tl.to(state, { flash: 0, duration: 0.16, ease: 'power2.out' }, shutdown + 0.06);
+    tl.to(state, { glitch: 0, duration: 0.24, ease: 'power2.in' }, shutdown + 0.04);
+    tl.to(state, { crtY: 0.0045, crtLuminance: 1.35, duration: 0.2, ease: 'power3.in' }, shutdown + 0.05);
+    tl.to(state, { crtX: 0.006, crtLuminance: 1.9, duration: 0.15, ease: 'power2.in' });
+    tl.to(state, { crtLuminance: 0, duration: 0.5, ease: 'power2.out' }, '+=0.06');
+    tl.to(state, { blackout: 1, duration: 0.1, ease: 'power2.out' }, '-=0.08');
     tl.call(() => { if (!disposed) setInBlackout(true); });
-    tl.to({}, { duration: 0.85 });
+    tl.to({}, { duration: 0.6 });
 
     const startTime = performance.now();
     let timerId = 0;
@@ -735,6 +795,8 @@ export const GravitationalOverlay: React.FC<GravitationalOverlayProps> = ({
       uniforms.uCrtX.value = state.crtX;
       uniforms.uCrtLuminance.value = state.crtLuminance;
       uniforms.uBlackout.value = state.blackout;
+      uniforms.uGlitch.value = state.glitch;
+      uniforms.uFlash.value = state.flash;
 
       updateDiscDom();
       onCollapseUpdateRef.current(state.collapse, state.crtY);

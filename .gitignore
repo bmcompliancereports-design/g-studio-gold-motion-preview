@@ -7,6 +7,5 @@ coverage/
 .env*
 !.env.example
 
-# Private preview: never commit the licensed soundtrack
-public/audio/
-*.mp3
+# Soundtrack is included ONLY because this repo and its previews are private.
+# Remove public/audio before any public deployment unless the track is licensed.

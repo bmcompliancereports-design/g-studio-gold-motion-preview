@@ -169,11 +169,11 @@ export const AwakeningStage: React.FC<AwakeningStageProps> = ({
         const calm = gsap.timeline();
         timelineRef.current = calm;
         calm.set(s2ContainerRef.current, {autoAlpha: 1})
+          .call(() => { void soundtrackEngine.startAtCue(); }, [], 0.05)
           .set(s2ContainerRef.current, {autoAlpha: 0}, 1.6)
           .set(s3ContainerRef.current, {autoAlpha: 1}, 1.6)
           .set(s3ContainerRef.current, {autoAlpha: 0}, 3.2)
           .set(s4ContainerRef.current, {autoAlpha: 1}, 3.2)
-          .call(() => { void soundtrackEngine.startAtCue(); }, [], 3.2)
           .set(s4ContainerRef.current, {autoAlpha: 0}, 4.8)
           .call(() => setExhibitionActive(true), [], 4.8);
         return;
@@ -238,6 +238,8 @@ export const AwakeningStage: React.FC<AwakeningStageProps> = ({
       // a tight stagger and vertical motion blur that resolves to razor-sharp.
       // =====================================================================
       tl.to(s2ContainerRef.current, { scale: 1, duration: 2.6, ease: EASE_OUT }, 0);
+      // Feel Good Inc. enters with the statement itself.
+      tl.call(() => { void soundtrackEngine.startAtCue(); }, [], 0.05);
       s2Words.forEach((el, i) => {
         const at = 0.1 + i * 0.11;
         tl.to(el, { yPercent: 0, duration: DUR.rise, ease: EASE_OUT }, at);
@@ -284,7 +286,6 @@ export const AwakeningStage: React.FC<AwakeningStageProps> = ({
       // whole lockup settles forward from depth (same zoom vector).
       // =====================================================================
       tl.set(s4ContainerRef.current, { autoAlpha: 1 }, 4.92);
-      tl.call(() => { void soundtrackEngine.startAtCue(); }, [], 5.0);
       tl.to(s4WordmarkRef.current, { scale: 1, duration: 2.2, ease: EASE_OUT }, 4.92);
       tl.add(maskRise(letterEls, { duration: 1.1, stagger: STAGGER.letter, blur: 4 }), 4.96);
       tl.to(s4WordmarkRef.current, { scale: 1.025, duration: 1.2, ease: EASE_DRIFT }, 6.45);

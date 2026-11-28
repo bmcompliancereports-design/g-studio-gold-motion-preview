@@ -113,7 +113,7 @@ class NativeSoundtrackEngine {
         ? document.createElement('video')
         : document.createElement('audio');
 
-    el.preload = 'auto';
+    el.preload = isRemoteUrl ? 'metadata' : 'auto';
     if (isRemoteUrl) {
       el.crossOrigin = 'anonymous';
     }
@@ -310,8 +310,12 @@ class NativeSoundtrackEngine {
     void this.decodeLocalBuffer(file, token, isVideo);
   }
 
-  private async decodeLocalBuffer(
-    file: File,
+  private decodeLocalBuffer(file: File, token: number, isVideo: boolean): Promise<void> {
+    return this.decodeArrayBuffer(file.arrayBuffer(), token, isVideo);
+  }
+
+  private async decodeArrayBuffer(
+    source: Promise<ArrayBuffer>,
     token: number,
     isVideo: boolean
   ): Promise<void> {
@@ -324,7 +328,7 @@ class NativeSoundtrackEngine {
     }
 
     try {
-      const arrayBuf = await file.arrayBuffer();
+      const arrayBuf = await source;
       if (token !== this.loadToken) return;
 
       // Clone ArrayBuffer copy because decodeAudioData detaches it; callback wrapper supports older Safari
@@ -391,6 +395,15 @@ class NativeSoundtrackEngine {
     } catch {
       // Keep raw string
     }
+
+    void this.decodeArrayBuffer(
+      fetch(trimmed).then((r) => {
+        if (!r.ok) throw new Error('fetch failed');
+        return r.arrayBuffer();
+      }),
+      this.loadToken,
+      isVideo
+    );
 
     this.updateState({
       hasSource: true,
