@@ -552,6 +552,13 @@ export const AwakeningStage: React.FC<AwakeningStageProps> = ({
           isMobile={isMobile}
           reducedMotion={reducedMotion}
           onClose={handleCloseFounder}
+          onContinue={() => {
+            window.requestAnimationFrame(() => {
+              const host = scrollHostRef.current;
+              const el = document.getElementById('do-the-maths');
+              if (host && el) host.scrollTo({ top: el.offsetTop, behavior: 'auto' });
+            });
+          }}
         />
       )}
 

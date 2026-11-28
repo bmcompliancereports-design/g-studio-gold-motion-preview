@@ -140,3 +140,54 @@
   -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 16%);
   mask-image: linear-gradient(to bottom, transparent 0%, #000 16%);
 }
+
+/* DO THE MATHS — sharp editorial range control */
+.gs-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 28px;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.gs-range::-webkit-slider-runnable-track {
+  height: 2px;
+  background: linear-gradient(to right, #d43522 0 var(--fill, 0%), rgba(242, 239, 233, 0.22) var(--fill, 0%) 100%);
+}
+.gs-range::-moz-range-track {
+  height: 2px;
+  background: rgba(242, 239, 233, 0.22);
+}
+.gs-range::-moz-range-progress {
+  height: 2px;
+  background: #d43522;
+}
+.gs-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 22px;
+  margin-top: -10px;
+  background: #f2efe9;
+  border: 0;
+  border-radius: 0;
+  transition: background-color 0.4s var(--ease-editorial);
+}
+.gs-range::-moz-range-thumb {
+  width: 14px;
+  height: 22px;
+  background: #f2efe9;
+  border: 0;
+  border-radius: 0;
+}
+.gs-range:hover::-webkit-slider-thumb,
+.gs-range:focus-visible::-webkit-slider-thumb {
+  background: #d43522;
+}
+.gs-range:focus-visible {
+  outline: 1px solid #f2efe9;
+  outline-offset: 4px;
+}
+@media (pointer: coarse) {
+  .gs-range { height: 44px; }
+}

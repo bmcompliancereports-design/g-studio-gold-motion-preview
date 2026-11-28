@@ -7,6 +7,7 @@ import {
   FOUNDER,
   P1_CUTOUT,
   PORTRAITS,
+  PORTRAIT_SIZE,
   Portrait,
   SEQUENCE,
   coverPosition,
@@ -17,6 +18,8 @@ interface FounderExperienceProps {
   isMobile: boolean;
   reducedMotion: boolean;
   onClose: () => void;
+  /** Close the founder story and continue to the Do the Maths section */
+  onContinue?: () => void;
 }
 
 type Phase = 'loading' | 'sequence' | 'settled';
@@ -97,6 +100,7 @@ export const FounderExperience: React.FC<FounderExperienceProps> = ({
   isMobile,
   reducedMotion,
   onClose,
+  onContinue,
 }) => {
   const rootRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -128,22 +132,29 @@ export const FounderExperience: React.FC<FounderExperienceProps> = ({
     };
   }, [reducedMotion]);
 
-  const handleClose = useCallback(() => {
-    if (closingRef.current) return;
-    closingRef.current = true;
-    tlRef.current?.pause();
-    const root = rootRef.current;
-    if (!root || reducedMotion) {
-      onClose();
-      return;
-    }
-    gsap.to(root, {
-      clipPath: 'inset(50% 0% 50% 0%)',
-      duration: 0.7,
-      ease: EASE_EXIT,
-      onComplete: onClose,
-    });
-  }, [onClose, reducedMotion]);
+  const handleClose = useCallback(
+    (then?: () => void) => {
+      if (closingRef.current) return;
+      closingRef.current = true;
+      tlRef.current?.pause();
+      const root = rootRef.current;
+      const done = () => {
+        onClose();
+        then?.();
+      };
+      if (!root || reducedMotion) {
+        done();
+        return;
+      }
+      gsap.to(root, {
+        clipPath: 'inset(50% 0% 50% 0%)',
+        duration: 0.7,
+        ease: EASE_EXIT,
+        onComplete: done,
+      });
+    },
+    [onClose, reducedMotion]
+  );
 
   /* ------------------------------ preload -------------------------------- */
 
@@ -171,7 +182,12 @@ export const FounderExperience: React.FC<FounderExperienceProps> = ({
     const h = stage.clientHeight;
     stage.querySelectorAll<HTMLImageElement>('img[data-portrait]').forEach((img) => {
       const p = PORTRAITS[img.dataset.portrait as Portrait['id']];
-      img.style.objectPosition = coverPosition(w, h, p.focus, target);
+      const pos = coverPosition(w, h, p.focus, target);
+      img.style.objectPosition = pos;
+      // every camera move pivots on the face, so zooms never drift the eyes off their mark
+      const [ox, oy] = pos.split(' ').map((v) => parseFloat(v));
+      const sc = Math.max(w / PORTRAIT_SIZE.w, h / PORTRAIT_SIZE.h);
+      img.style.transformOrigin = `${(ox + p.focus.x * PORTRAIT_SIZE.w * sc).toFixed(1)}px ${(oy + p.focus.y * PORTRAIT_SIZE.h * sc).toFixed(1)}px`;
     });
     // REF-V02 tiles snap to whole pixels so neighbouring rectangles never leave hairline seams
     stage.querySelectorAll<HTMLElement>('[data-tile]').forEach((cell) => {
@@ -263,7 +279,7 @@ export const FounderExperience: React.FC<FounderExperienceProps> = ({
 
       const camera: Record<string, gsap.TweenVars & { from: gsap.TweenVars }> = {
         p1: { from: { scale: 1.08, xPercent: 1.6 }, scale: 1.0, xPercent: 0 },
-        p3: { from: { scale: 1.06, xPercent: 0 }, scale: 1.0, xPercent: -1.8 }, // drifts with his gaze
+        p3: { from: { scale: 1.0, xPercent: -1.2 }, scale: 1.0, xPercent: 0.9 }, // drifts the way he faces
         p4: { from: { scale: 1.06, yPercent: 1.2 }, scale: 1.0, yPercent: -1.0 }, // rises with his look
         p5: { from: { scale: 1.0 }, scale: 1.065 }, // the climax pushes in
         p2: { from: { scale: 1.07, xPercent: -1.2 }, scale: 1.0, xPercent: 0 },
@@ -275,7 +291,13 @@ export const FounderExperience: React.FC<FounderExperienceProps> = ({
 
         // camera on the incoming portrait (base layer + every tile share one move)
         const { from, ...to } = camera[id];
-        tl.fromTo(cams(id), { ...from }, { ...to, duration: STEP + CUT + 0.6, ease: EASE_OUT }, at);
+        const z = PORTRAITS[id].zoom ?? 1;
+        tl.fromTo(
+          cams(id),
+          { ...from, scale: ((from.scale as number) ?? 1) * z },
+          { ...to, scale: ((to.scale as number) ?? 1) * z, duration: STEP + CUT + 0.6, ease: EASE_OUT },
+          at
+        );
 
         // hard-edged rectangles travel in independently
         els.forEach(({ t, cell, shade, pane }) => {
@@ -551,7 +573,15 @@ export const FounderExperience: React.FC<FounderExperienceProps> = ({
         {/* ================================================================ */}
         {/* SCENE 03 — THE STORY (scroll-driven, fully reversible)           */}
         {/* ================================================================ */}
-        {settled && <FounderStory isMobile={isMobile} vh={stageH} onReplay={replay} onClose={handleClose} />}
+        {settled && (
+          <FounderStory
+            isMobile={isMobile}
+            vh={stageH}
+            onReplay={replay}
+            onClose={() => handleClose()}
+            onContinue={onContinue ? () => handleClose(onContinue) : undefined}
+          />
+        )}
       </div>
 
       {/* Persistent controls */}
@@ -575,7 +605,7 @@ export const FounderExperience: React.FC<FounderExperienceProps> = ({
             Replay
           </button>
         )}
-        <button ref={closeBtnRef} type="button" onClick={handleClose} className={`${ctrl} text-[#F2EFE9]`} aria-label="Close the founder experience">
+        <button ref={closeBtnRef} type="button" onClick={() => handleClose()} className={`${ctrl} text-[#F2EFE9]`} aria-label="Close the founder experience">
           Close
           <span aria-hidden="true" className="ml-2 text-[#D43522]">✕</span>
         </button>
@@ -598,10 +628,11 @@ const FounderStory: React.FC<{
   vh: number;
   onReplay: () => void;
   onClose: () => void;
-}> = ({ isMobile, vh, onReplay, onClose }) => {
+  onContinue?: () => void;
+}> = ({ isMobile, vh, onReplay, onClose, onContinue }) => {
   const H = vh || 800;
   const m = isMobile;
-  const p3 = PORTRAITS.p3;
+  const p5 = PORTRAITS.p5;
   const p4 = PORTRAITS.p4;
   const p1 = PORTRAITS.p1;
   const pos = (p: Portrait) => `${(p.focus.x * 100).toFixed(1)}% ${(p.focus.y * 100).toFixed(1)}%`;
@@ -614,15 +645,15 @@ const FounderStory: React.FC<{
           className={`absolute overflow-hidden ${m ? 'left-0 right-0 top-[6%] h-[56%]' : 'right-0 top-[12%] h-[76%] w-[54%]'}`}
           data-fx-slit="44"
           data-fx-range="0.05,0.5"
-          style={{ backgroundColor: p3.edge }}
+          style={{ backgroundColor: p5.edge }}
         >
           <img
-            src={p3.src}
-            alt={p3.alt}
+            src={p5.src}
+            alt={p5.alt}
             data-fx-scale="1.2,1"
             data-fx-range="0,0.8"
             className="absolute inset-0 h-full w-full object-cover"
-            style={{ objectPosition: m ? `${p3.focus.x * 100}% 30%` : pos(p3) }}
+            style={{ objectPosition: m ? `${p5.focus.x * 100}% 26%` : pos(p5) }}
           />
         </div>
         <p className={`absolute font-mono-index text-[11px] tracking-[0.14em] text-[#F2EFE9]/80 ${m ? 'left-5 top-[2.4%]' : 'left-[5.5%] top-[8%]'}`}>
@@ -763,6 +794,11 @@ const FounderStory: React.FC<{
           <button type="button" onClick={onReplay} className={storyBtn}>
             Replay the film
           </button>
+          {onContinue && (
+            <button type="button" onClick={onContinue} className={`${storyBtn} border-[#F2EFE9] bg-[#F2EFE9] text-[#070707] hover:bg-[#F2EFE9]/85`}>
+              Do the maths →
+            </button>
+          )}
         </div>
       </section>
       <div className="bg-[#070707] px-[5.5%] pt-6 pb-24 font-mono-index text-[10.5px] tracking-[0.12em] text-[#F2EFE9]/70">

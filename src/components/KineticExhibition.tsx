@@ -3,6 +3,7 @@ import { EXHIBITION_WORKS, ExhibitionWork } from '../data/exhibitionWorks';
 import { FlipOriginRect } from './ProjectDetailOverlay';
 import { directionalBlur } from '../motion/editorial';
 import { FounderTeaser } from '../founder/FounderTeaser';
+import { DoTheMaths } from '../maths/DoTheMaths';
 
 
 
@@ -487,10 +488,24 @@ export const KineticExhibition: React.FC<KineticExhibitionProps> = ({
       />
 
       {/* =================================================================== */}
+      {/* DO THE MATHS — illustrative value calculator                        */}
+      {/* =================================================================== */}
+      <DoTheMaths
+        isMobile={isMobile}
+        reducedMotion={reducedMotion}
+        onLaunchProject={() => {
+          const host = scrollHostRef.current;
+          const next = document.getElementById('launch-a-project');
+          if (host && next) host.scrollTo({ top: next.offsetTop, behavior: reducedMotion ? 'auto' : 'smooth' });
+        }}
+      />
+
+      {/* =================================================================== */}
       {/* NATURAL RELEASE — EDITORIAL STATEMENT & ARCHITECTURAL COLOPHON      */}
       {/* (Rises seamlessly beneath the releasing pinned stage as in REF-V01) */}
       {/* =================================================================== */}
       <section
+        id="launch-a-project"
         aria-label="Studio Statement and Colophon"
         className="relative z-10 w-full bg-[#050505] px-[6%] md:px-[4%] pt-24 md:pt-36 pb-16 md:pb-24"
       >

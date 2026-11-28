@@ -1,7 +1,6 @@
 import p1 from '../assets/founder/p1-vermilion-identity.jpg';
 import p1Cutout from '../assets/founder/p1-cutout.webp';
 import p2 from '../assets/founder/p2-introduction.jpg';
-import p3 from '../assets/founder/p3-perspective.jpg';
 import p4 from '../assets/founder/p4-vision.jpg';
 import p5 from '../assets/founder/p5-reflection.jpg';
 
@@ -16,6 +15,8 @@ export interface Portrait {
   focus: { x: number; y: number };
   /** Backdrop tone at the frame edge, so crops can extend seamlessly */
   edge: string;
+  /** Optional tighter framing (scale around the face) — used when one real photograph plays two shots */
+  zoom?: number;
   alt: string;
 }
 
@@ -42,15 +43,19 @@ export const PORTRAITS: Record<Portrait['id'], Portrait> = {
     edge: '#363233',
     alt: 'Geoff G., waist-up in a black t-shirt against a grey studio backdrop, looking toward the left',
   },
+  // The original Portrait 03 was withdrawn: its hair shows a woven AI-upscaling pattern and the
+  // cheek carries semi-transparent specks that cannot be cleaned without regenerating the face.
+  // "The Perspective" is now a tight match-cut close-up of the real Portrait 01 profile.
   p3: {
     id: 'p3',
     index: '02',
     title: 'The Perspective',
     word: 'PERSPECTIVE',
-    src: p3,
-    focus: { x: 0.62, y: 0.26 },
-    edge: '#363132',
-    alt: 'Geoff G. in strict left-facing side profile with his hands behind his back, grey studio backdrop',
+    src: p1,
+    focus: { x: 0.775, y: 0.3 },
+    edge: '#6A0103',
+    zoom: 1.55,
+    alt: 'Close profile of Geoff G. facing right against the deep vermilion backdrop',
   },
   p4: {
     id: 'p4',
