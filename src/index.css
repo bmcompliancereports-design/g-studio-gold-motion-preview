@@ -134,3 +134,9 @@
 @media (prefers-reduced-motion: reduce) {
   .gold-record-label { animation: none; }
 }
+
+/* Mobile founder framing: the photograph sits on a lower band and dissolves into its own backdrop tone */
+.band-fade {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 16%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 16%);
+}

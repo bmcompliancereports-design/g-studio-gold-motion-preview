@@ -16,6 +16,7 @@ import { SoundtrackSnapshot } from '../utils/soundtrackEngine';
 import { FilmGrainOverlay } from './FilmGrainOverlay';
 import { KineticExhibition, SelectedWorkPayload } from './KineticExhibition';
 import { FlipOriginRect, ProjectDetailOverlay } from './ProjectDetailOverlay';
+import { FounderExperience } from '../founder/FounderExperience';
 
 interface AwakeningStageProps {
   isMobile: boolean;
@@ -93,6 +94,17 @@ export const AwakeningStage: React.FC<AwakeningStageProps> = ({
 
   const [exhibitionActive, setExhibitionActive] = useState<boolean>(false);
   const [selectedPayload, setSelectedPayload] = useState<SelectedWorkPayload | null>(null);
+  const [founderOpen, setFounderOpen] = useState<boolean>(false);
+  const founderReturnFocusRef = useRef<HTMLElement | null>(null);
+
+  const handleOpenFounder = useCallback(() => {
+    founderReturnFocusRef.current = document.activeElement as HTMLElement | null;
+    setFounderOpen(true);
+  }, []);
+  const handleCloseFounder = useCallback(() => {
+    setFounderOpen(false);
+    window.requestAnimationFrame(() => founderReturnFocusRef.current?.focus?.({ preventScroll: true }));
+  }, []);
 
   const handleRegisterCoverRectGetter = useCallback(
     (getter: (workId: string) => FlipOriginRect | null) => {
@@ -322,7 +334,7 @@ export const AwakeningStage: React.FC<AwakeningStageProps> = ({
       className="relative h-full w-full overflow-hidden bg-[#000000] text-[#F2EFE9] [container-type:inline-size]"
     >
       {/* Whisper-quiet floating top-right utility strip — hidden while project detail overlay is open */}
-      {!selectedPayload && (
+      {!selectedPayload && !founderOpen && (
         <div className="absolute top-4 right-5 z-50 flex items-center gap-4 select-none">
           {/* Discreet sound activation control strictly when relevant */}
           {soundtrack.hasSource && ['autoplay-blocked', 'paused'].includes(soundtrack.status) && (
@@ -500,7 +512,8 @@ export const AwakeningStage: React.FC<AwakeningStageProps> = ({
           exhibitionActive
             ? 'overflow-y-auto overflow-x-hidden'
             : 'overflow-hidden'
-        } ${selectedPayload ? 'pointer-events-none' : ''}`}
+        } ${selectedPayload || founderOpen ? 'pointer-events-none' : ''}`}
+        inert={founderOpen}
       >
         <KineticExhibition
           scrollHostRef={scrollHostRef}
@@ -511,6 +524,7 @@ export const AwakeningStage: React.FC<AwakeningStageProps> = ({
           onRegisterCoverRectGetter={handleRegisterCoverRectGetter}
           onReplay={onReplay}
           onReturnToEntrance={onReturnToEntrance}
+          onOpenFounder={handleOpenFounder}
           lightRef={s5LightRef}
           headerRef={s5HeaderRef}
           stageContentRef={s5StageContentRef}
@@ -529,6 +543,15 @@ export const AwakeningStage: React.FC<AwakeningStageProps> = ({
           isMobile={isMobile}
           reducedMotion={reducedMotion}
           onCloseComplete={handleCloseDetailComplete}
+        />
+      )}
+
+      {/* THE MAN BEHIND — founder film + story */}
+      {founderOpen && (
+        <FounderExperience
+          isMobile={isMobile}
+          reducedMotion={reducedMotion}
+          onClose={handleCloseFounder}
         />
       )}
 

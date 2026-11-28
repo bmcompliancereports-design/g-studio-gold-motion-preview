@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { EXHIBITION_WORKS, ExhibitionWork } from '../data/exhibitionWorks';
 import { FlipOriginRect } from './ProjectDetailOverlay';
 import { directionalBlur } from '../motion/editorial';
+import { FounderTeaser } from '../founder/FounderTeaser';
 
 
 
@@ -20,6 +21,7 @@ interface KineticExhibitionProps {
   onRegisterCoverRectGetter: (getter: (workId: string) => FlipOriginRect | null) => void;
   onReplay: () => void;
   onReturnToEntrance: () => void;
+  onOpenFounder: () => void;
   /** Refs passed down so AwakeningStage Scene 05 entrance can illuminate the stage as one unified system */
   lightRef: React.RefObject<HTMLDivElement | null>;
   headerRef: React.RefObject<HTMLElement | null>;
@@ -40,6 +42,7 @@ export const KineticExhibition: React.FC<KineticExhibitionProps> = ({
   onRegisterCoverRectGetter,
   onReplay,
   onReturnToEntrance,
+  onOpenFounder,
   lightRef,
   headerRef,
   stageContentRef,
@@ -473,6 +476,17 @@ export const KineticExhibition: React.FC<KineticExhibitionProps> = ({
       </div>
 
       {/* =================================================================== */}
+      {/* SCENE 01 — THE MAN BEHIND (founder teaser)                          */}
+      {/* =================================================================== */}
+      <FounderTeaser
+        scrollHostRef={scrollHostRef}
+        isMobile={isMobile}
+        reducedMotion={reducedMotion}
+        viewportHeight={stageViewportHeight}
+        onOpen={onOpenFounder}
+      />
+
+      {/* =================================================================== */}
       {/* NATURAL RELEASE — EDITORIAL STATEMENT & ARCHITECTURAL COLOPHON      */}
       {/* (Rises seamlessly beneath the releasing pinned stage as in REF-V01) */}
       {/* =================================================================== */}
@@ -516,6 +530,13 @@ export const KineticExhibition: React.FC<KineticExhibitionProps> = ({
                 className="text-[#F2EFE9] hover:text-[#D43522] transition-colors cursor-pointer"
               >
                 Replay sequence
+              </button>
+              <button
+                type="button"
+                onClick={onOpenFounder}
+                className="text-[#F2EFE9] hover:text-[#D43522] transition-colors cursor-pointer"
+              >
+                The man behind
               </button>
               <button
                 type="button"

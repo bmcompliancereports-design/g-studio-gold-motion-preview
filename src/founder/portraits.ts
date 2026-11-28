@@ -1,0 +1,131 @@
+import p1 from '../assets/founder/p1-vermilion-identity.jpg';
+import p1Cutout from '../assets/founder/p1-cutout.webp';
+import p2 from '../assets/founder/p2-introduction.jpg';
+import p3 from '../assets/founder/p3-perspective.jpg';
+import p4 from '../assets/founder/p4-vision.jpg';
+import p5 from '../assets/founder/p5-reflection.jpg';
+
+export interface Portrait {
+  id: 'p1' | 'p2' | 'p3' | 'p4' | 'p5';
+  index: string;
+  title: string;
+  /** Monumental word shown in the anchored type layer while this portrait is on screen */
+  word: string;
+  src: string;
+  /** Face centre in the original 1448×1086 frame (0..1) — used to compose crops, never to edit */
+  focus: { x: number; y: number };
+  /** Backdrop tone at the frame edge, so crops can extend seamlessly */
+  edge: string;
+  alt: string;
+}
+
+export const PORTRAIT_SIZE = { w: 1448, h: 1086 };
+
+export const PORTRAITS: Record<Portrait['id'], Portrait> = {
+  p1: {
+    id: 'p1',
+    index: '01',
+    title: 'The Vermilion Identity',
+    word: 'THE MAN',
+    src: p1,
+    focus: { x: 0.775, y: 0.3 },
+    edge: '#6A0103',
+    alt: 'Geoff G. in dark silhouette against a deep vermilion backdrop, turned away with his face in right-facing profile',
+  },
+  p2: {
+    id: 'p2',
+    index: '05',
+    title: 'The Introduction',
+    word: 'GEOFF G.',
+    src: p2,
+    focus: { x: 0.65, y: 0.29 },
+    edge: '#363233',
+    alt: 'Geoff G., waist-up in a black t-shirt against a grey studio backdrop, looking toward the left',
+  },
+  p3: {
+    id: 'p3',
+    index: '02',
+    title: 'The Perspective',
+    word: 'PERSPECTIVE',
+    src: p3,
+    focus: { x: 0.62, y: 0.26 },
+    edge: '#363132',
+    alt: 'Geoff G. in strict left-facing side profile with his hands behind his back, grey studio backdrop',
+  },
+  p4: {
+    id: 'p4',
+    index: '03',
+    title: 'The Vision',
+    word: 'VISION',
+    src: p4,
+    focus: { x: 0.66, y: 0.26 },
+    edge: '#363233',
+    alt: 'Geoff G. in a three-quarter portrait looking upward, grey studio backdrop',
+  },
+  p5: {
+    id: 'p5',
+    index: '04',
+    title: 'The Reflection',
+    word: 'REFLECTION',
+    src: p5,
+    focus: { x: 0.62, y: 0.23 },
+    edge: '#2D292A',
+    alt: 'Geoff G. as a dark near-silhouette with his head tilted upward and eyes closed',
+  },
+};
+
+/** Sequence order from the brief: 0–2 Vermilion · 2–4 Perspective · 4–6 Vision · 6–8 Reflection · 8–10 Introduction */
+export const SEQUENCE: Portrait['id'][] = ['p1', 'p3', 'p4', 'p5', 'p2'];
+
+export const P1_CUTOUT = p1Cutout;
+
+export const FOUNDER = {
+  name: 'GEOFF G.',
+  title: 'Founder & Product Builder',
+  location: 'Los Baños, Philippines',
+} as const;
+
+/**
+ * object-position (px) for an object-fit: cover image so the subject's face lands on a chosen
+ * point of the container. Pure framing — the photograph itself is never altered.
+ */
+export function coverPosition(
+  cw: number,
+  ch: number,
+  focus: { x: number; y: number },
+  target: { x: number; y: number }
+) {
+  const scale = Math.max(cw / PORTRAIT_SIZE.w, ch / PORTRAIT_SIZE.h);
+  const iw = PORTRAIT_SIZE.w * scale;
+  const ih = PORTRAIT_SIZE.h * scale;
+  const ox = Math.min(0, Math.max(cw - iw, target.x * cw - focus.x * iw));
+  const oy = Math.min(0, Math.max(ch - ih, target.y * ch - focus.y * ih));
+  return `${ox.toFixed(1)}px ${oy.toFixed(1)}px`;
+}
+
+/** Load and decode every portrait; resolves with how many failed (never rejects). */
+export function preloadPortraits(onProgress?: (done: number, total: number) => void) {
+  const srcs = [...SEQUENCE.map((id) => PORTRAITS[id].src), P1_CUTOUT];
+  let done = 0;
+  let failed = 0;
+  return Promise.all(
+    srcs.map(
+      (src) =>
+        new Promise<void>((resolve) => {
+          const img = new Image();
+          img.decoding = 'async';
+          img.src = src;
+          const finish = (ok: boolean) => {
+            if (!ok) failed += 1;
+            done += 1;
+            onProgress?.(done, srcs.length);
+            resolve();
+          };
+          img
+            .decode()
+            .then(() => finish(true))
+            .catch(() => finish(img.complete && img.naturalWidth > 0));
+        })
+    )
+  ).then(() => failed);
+}
