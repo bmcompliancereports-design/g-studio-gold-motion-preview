@@ -763,7 +763,7 @@ const FounderStory: React.FC<{
             m ? 'left-[5%] top-[17%] text-[15cqw]' : 'left-[4%] top-[27%] text-[8.6cqw]'
           }`}
         >
-          Websites are
+          Templates are
           <br />
           everywhere.
         </p>
@@ -778,7 +778,7 @@ const FounderStory: React.FC<{
         >
           Taste isn’t<span className="text-[#070707]">.</span>
         </p>
-        <span className="sr-only">Websites are everywhere. Taste isn’t.</span>
+        <span className="sr-only">Templates are everywhere. Taste isn’t.</span>
 
         <div className={`absolute flex flex-col gap-4 ${m ? 'left-5 right-5 top-[5%]' : 'left-[5.5%] top-[9%] max-w-[36%]'}`}>
           <p className="font-mono-index text-[11px] tracking-[0.14em] text-[#F2EFE9]">(05) CONVERGENCE</p>

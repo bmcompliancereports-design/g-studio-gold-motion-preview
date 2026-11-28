@@ -64,7 +64,7 @@ export const AwakeningStage: React.FC<AwakeningStageProps> = ({
   const savedScrollTopRef = useRef<number>(0);
   const coverRectGetterRef = useRef<(workId: string) => FlipOriginRect | null>(() => null);
 
-  // Scene 02 refs ("Websites are everywhere.")
+  // Scene 02 refs ("Templates are everywhere.")
   const s2ContainerRef = useRef<HTMLDivElement>(null);
   const s2Word1MaskRef = useRef<HTMLDivElement>(null);
   const s2Word1Ref = useRef<HTMLSpanElement>(null);
@@ -233,7 +233,7 @@ export const AwakeningStage: React.FC<AwakeningStageProps> = ({
       timelineRef.current = tl;
 
       // =====================================================================
-      // SCENE 02 — "Websites / are / everywhere."  (0.00 – 2.55s)
+      // SCENE 02 — "Templates / are / everywhere."  (0.00 – 2.55s)
       // Camera arrives (slight push), three lines rise out of their masks with
       // a tight stagger and vertical motion blur that resolves to razor-sharp.
       // =====================================================================
@@ -391,7 +391,7 @@ export const AwakeningStage: React.FC<AwakeningStageProps> = ({
       {/* FULL-SCREEN CINEMATIC OVERLAY STAGES (SCENES 02, 03, 04)          */}
       {/* ================================================================= */}
 
-      {/* SCENE 02 — Monumental Floating "Websites are everywhere." */}
+      {/* SCENE 02 — Monumental Floating "Templates are everywhere." */}
       <div
         ref={s2ContainerRef}
         aria-hidden={exhibitionActive}
@@ -403,7 +403,7 @@ export const AwakeningStage: React.FC<AwakeningStageProps> = ({
               ref={s2Word1Ref}
               className="block font-display text-[clamp(2.8rem,9.2cqw,8.6rem)] font-light leading-[0.94] tracking-[-0.04em] text-[#EAE6DE]"
             >
-              Websites
+              Templates
             </span>
           </div>
 

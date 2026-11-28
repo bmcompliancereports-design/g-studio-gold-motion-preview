@@ -190,20 +190,20 @@ class AnalogAudioEngine {
     // 1. Flyback electrical chirp (13.6 kHz -> 1.8 kHz -> 310 Hz)
     const chirpOsc = ctx.createOscillator();
     chirpOsc.type = 'sine';
-    chirpOsc.frequency.setValueAtTime(13200, now);
-    chirpOsc.frequency.exponentialRampToValueAtTime(2200, now + 0.075);
-    chirpOsc.frequency.exponentialRampToValueAtTime(290, now + 0.165);
+    chirpOsc.frequency.setValueAtTime(11800, now);
+    chirpOsc.frequency.exponentialRampToValueAtTime(3400, now + 0.16);
+    chirpOsc.frequency.exponentialRampToValueAtTime(420, now + 0.31);
 
     const chirpGain = ctx.createGain();
     chirpGain.gain.setValueAtTime(0.0001, now);
     chirpGain.gain.linearRampToValueAtTime(0.11, now + 0.012);
-    chirpGain.gain.exponentialRampToValueAtTime(0.045, now + 0.09);
-    chirpGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.175);
+    chirpGain.gain.exponentialRampToValueAtTime(0.06, now + 0.2);
+    chirpGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
 
     const chirpFilter = ctx.createBiquadFilter();
     chirpFilter.type = 'bandpass';
     chirpFilter.frequency.setValueAtTime(4200, now);
-    chirpFilter.frequency.exponentialRampToValueAtTime(600, now + 0.16);
+    chirpFilter.frequency.exponentialRampToValueAtTime(700, now + 0.31);
     chirpFilter.Q.setValueAtTime(1.4, now);
 
     chirpOsc.connect(chirpFilter);
@@ -211,11 +211,11 @@ class AnalogAudioEngine {
     chirpGain.connect(ctx.destination);
 
     chirpOsc.start(now);
-    chirpOsc.stop(now + 0.19);
+    chirpOsc.stop(now + 0.34);
 
     // 2. High-voltage CRT glass static decay
     const sampleRate = ctx.sampleRate;
-    const noiseDuration = 0.62;
+    const noiseDuration = 0.34;
     const bufferSize = Math.floor(sampleRate * noiseDuration);
     const noiseBuffer = ctx.createBuffer(1, bufferSize, sampleRate);
     const data = noiseBuffer.getChannelData(0);
@@ -249,7 +249,7 @@ class AnalogAudioEngine {
     noiseSrc.stop(now + noiseDuration + 0.01);
 
     // 3. Mechanical relay click & chassis thud at phosphor extinction (~225ms)
-    const clickTime = now + 0.225;
+    const clickTime = now + 0.3;
 
     // Sharp transient relay snap
     const snapLength = Math.floor(sampleRate * 0.016);

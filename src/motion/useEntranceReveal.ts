@@ -142,24 +142,25 @@ export function useEntranceReveal({
  */
 export function applyCollapseToLayer(
   el: HTMLElement,
-  collapse: number,
-  crtY: number,
+  pull: number,
+  glitch: number,
   origin: { x: number; y: number }
 ) {
-  if (collapse <= 0.001 && crtY >= 0.999) {
+  const p = Math.min(1, Math.max(0, pull));
+  if (p <= 0.001 && glitch <= 0.001) {
     el.style.transform = '';
     el.style.filter = '';
     el.style.opacity = '1';
     return;
   }
-  const c = Math.min(1, Math.max(0, collapse));
-  // exponential approach: almost nothing early, then a decisive pull
-  const k = c === 0 ? 0 : Math.pow(2, 10 * (c - 1));
-  const scale = Math.max(0.02, 1 - k * 0.97);
-  const scaleY = Math.max(0.01, scale * crtY);
-  const opacity = c > 0.72 ? Math.max(0, 1 - (c - 0.72) / 0.2) : 1;
+  // Same physics as the room: dragged toward the monitor and dissolved before the
+  // calm eye reaches it. Colourless stutter rides on the reality glitch.
+  const k = Math.pow(p, 1.3);
+  const scale = Math.max(0.05, 1 - k * 0.85);
+  const opacity = 1 - Math.min(1, Math.max(0, (p - 0.04) / 0.4));
+  const jitter = glitch > 0.05 && Math.random() < 0.5 * glitch ? (Math.random() - 0.5) * 26 * glitch : 0;
   el.style.transformOrigin = `${origin.x * 100}% ${origin.y * 100}%`;
-  el.style.transform = `scale(${scale.toFixed(4)}, ${scaleY.toFixed(4)})`;
-  el.style.filter = k > 0.02 ? `blur(${(k * 7).toFixed(2)}px)` : '';
+  el.style.transform = `translateX(${jitter.toFixed(1)}px) scale(${scale.toFixed(4)})`;
+  el.style.filter = k > 0.01 ? `blur(${(k * 9).toFixed(2)}px)` : '';
   el.style.opacity = opacity.toFixed(3);
 }

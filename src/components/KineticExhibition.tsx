@@ -534,7 +534,7 @@ export const KineticExhibition: React.FC<KineticExhibitionProps> = ({
                 G<span className="text-[#D43522]">.</span> STUDIO
               </p>
               <p className="mt-2.5 text-[11.5px] text-[#78736B]">
-                Websites are everywhere. Taste isn’t.
+                Templates are everywhere. Taste isn’t.
               </p>
             </div>
 
