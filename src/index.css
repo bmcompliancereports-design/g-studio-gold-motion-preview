@@ -1,0 +1,136 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Archivo", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-serif-editorial: "Cormorant Garamond", Georgia, serif;
+  --font-mono-index: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-obsidian: #070707;
+  --color-charcoal: #0C0C0C;
+  --color-alabaster: #F2EFE9;
+  --color-stone-muted: #96918A;
+  --color-stone-dim: #6E6A64;
+  --color-vermilion: #D43522;
+  --color-vermilion-deep: #B52919;
+}
+
+/* Editorial motion: every CSS transition on the site shares the GSAP exponential ease-out */
+:root {
+  --ease-editorial: cubic-bezier(0.16, 1, 0.3, 1);
+}
+.transition,
+.transition-colors,
+.transition-opacity,
+.transition-transform,
+.transition-all {
+  transition-timing-function: var(--ease-editorial) !important;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    background-color: #070707;
+    color: #F2EFE9;
+    font-family: var(--font-display);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: geometricPrecision;
+  }
+
+  button:focus-visible,
+  a:focus-visible {
+    outline: 1px solid #D43522;
+    outline-offset: 2px;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-serif-editorial {
+  font-family: var(--font-serif-editorial);
+}
+
+.font-mono-index {
+  font-family: var(--font-mono-index);
+  font-variant-numeric: tabular-nums;
+}
+
+.writing-vertical-rl {
+  writing-mode: vertical-rl;
+}
+
+@keyframes g-vinyl-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-vinyl-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: g-vinyl-spin 16s linear infinite;
+}
+
+.group:hover .animate-vinyl-spin {
+  animation-duration: 9s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+  .animate-vinyl-spin {
+    animation: none !important;
+  }
+}
+
+@font-face {
+  font-family: 'Instrument Serif';
+  src: url('./fonts/instrument-serif-latin-400-normal.woff2?inline') format('woff2');
+  font-weight: 400;
+}
+@font-face {
+  font-family: 'Instrument Serif';
+  src: url('./fonts/instrument-serif-latin-400-italic.woff2?inline') format('woff2');
+  font-style: italic;
+  font-weight: 400;
+}
+@font-face {
+  font-family: 'DM Sans';
+  src: url('./fonts/dm-sans-latin-400-normal.woff2?inline') format('woff2');
+  font-weight: 400;
+}
+.studio-wordmark, .studio-signature {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-weight: 400;
+}
+.studio-wordmark {
+  font-size: clamp(22px, 4.9cqw, 36px);
+  line-height: 1;
+  letter-spacing: -.018em;
+  color: #f2efe9;
+}
+.studio-gallery-mark { font-size: clamp(18px, 4.2cqw, 25px); }
+.studio-subline {
+  font: 400 clamp(13px, 1.15cqw, 18px)/1.45 'DM Sans', sans-serif;
+  letter-spacing: .012em;
+  color: #c8c2b9;
+}
+
+.gold-record-label {
+  transform-origin: 60px 60px;
+  animation: g-vinyl-spin 6.8s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gold-record-label { animation: none; }
+}
