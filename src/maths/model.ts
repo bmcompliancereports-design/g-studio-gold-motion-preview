@@ -1,5 +1,5 @@
 /**
- * DO THE MATHS — illustrative decision model.
+ * DO THE MATHS: illustrative decision model.
  * Every number here is an input or a stated assumption. Nothing is a promise or a client result.
  */
 
@@ -41,7 +41,7 @@ export interface Field<K extends string> {
 
 export const INPUT_FIELDS: Field<keyof Inputs>[] = [
   { key: 'staff', label: 'Staff involved', hint: 'People who handle the admin', min: 1, max: 50, step: 1, unit: 'people' },
-  { key: 'hoursPerWeek', label: 'Hours lost per week', hint: 'Per person — re-typing, chasing, reconciling', min: 0, max: 40, step: 0.5, unit: 'hours' },
+  { key: 'hoursPerWeek', label: 'Hours lost per week', hint: 'Per person: re-typing, chasing, reconciling', min: 0, max: 40, step: 0.5, unit: 'hours' },
   { key: 'hourlyCost', label: 'Hourly labour cost', hint: 'Fully loaded, per person', min: 0, max: 200, step: 0.5, unit: 'money' },
   { key: 'subscriptions', label: 'Monthly platform fees', hint: 'Tools and subscriptions you pay for now', min: 0, max: 5000, step: 5, unit: 'money' },
   { key: 'monthlyVolume', label: 'Monthly inquiries / orders / bookings', hint: 'What comes in each month', min: 0, max: 5000, step: 10, unit: 'count' },
@@ -54,7 +54,7 @@ export const ASSUMPTION_FIELDS: Field<keyof Assumptions>[] = [
   { key: 'hoursRecoveredPct', label: 'Admin time recovered', hint: 'Share of lost hours the system gives back', min: 0, max: 100, step: 5, unit: 'pct' },
   { key: 'subsReplacedPct', label: 'Subscriptions replaced', hint: 'Share of current fees the build makes unnecessary', min: 0, max: 100, step: 5, unit: 'pct' },
   { key: 'missedRecoveredPct', label: 'Missed opportunities recovered', hint: 'Share of missed items won back', min: 0, max: 100, step: 5, unit: 'pct' },
-  { key: 'marginPct', label: 'Profit margin on missed items', hint: 'Missed revenue is not lost profit — only this share counts', min: 0, max: 100, step: 5, unit: 'pct' },
+  { key: 'marginPct', label: 'Profit margin on missed items', hint: 'Missed revenue is not lost profit, only this share counts', min: 0, max: 100, step: 5, unit: 'pct' },
   { key: 'runningMonthly', label: 'Running cost of the build', hint: 'Hosting and upkeep, per month', min: 0, max: 2000, step: 5, unit: 'money' },
 ];
 
@@ -74,7 +74,7 @@ export interface Preset {
   marginPct: number;
 }
 
-/** Example scenarios in USD. Illustrative starting points only — not benchmarks, not client data. */
+/** Example scenarios in USD. Illustrative starting points only, not benchmarks, not client data. */
 export const PRESETS: Preset[] = [
   {
     id: 'construction',

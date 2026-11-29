@@ -209,7 +209,7 @@ export const AwakeningStage: React.FC<AwakeningStageProps> = ({
       gsap.set(s3ContainerRef.current, { autoAlpha: 0, scale: 0.97, transformOrigin: '50% 55%' });
       gsap.set(s3PrefixRef.current, { yPercent: 108 });
       gsap.set(s3RuleRef.current, { scaleX: 0, transformOrigin: 'left center' });
-      gsap.set(s3TasteRef.current, { yPercent: 104, scale: 1.04, transformOrigin: '50% 100%' });
+      gsap.set(s3TasteRef.current, { yPercent: 104, scale: 1.04, transformOrigin: '0% 100%' });
 
       gsap.set(s4ContainerRef.current, { autoAlpha: 0 });
       gsap.set(s4WordmarkRef.current, { scale: 0.9, transformOrigin: '50% 50%' });
@@ -395,37 +395,28 @@ export const AwakeningStage: React.FC<AwakeningStageProps> = ({
       <div
         ref={s2ContainerRef}
         aria-hidden={exhibitionActive}
-        className="pointer-events-none absolute inset-0 z-30 flex flex-col justify-center bg-[#000000] px-[6%] md:px-[8%]"
+        className="pointer-events-none absolute inset-0 z-30 flex flex-col justify-center bg-[#000000] pl-[7%] pr-[12%] md:px-[8%]"
       >
-        <div className="mx-auto w-full max-w-[1320px] space-y-2 md:space-y-4">
-          <div ref={s2Word1MaskRef} className="overflow-hidden">
-            <span
-              ref={s2Word1Ref}
-              className="block font-display text-[clamp(2.8rem,9.2cqw,8.6rem)] font-light leading-[0.94] tracking-[-0.04em] text-[#EAE6DE]"
-            >
-              Templates
-            </span>
+        {/* One editorial axis: both lines share a single left edge. Line 1 is the quiet set-up,
+            line 2 is the statement, set larger, heavier and tighter directly beneath it. */}
+        <div className="mx-auto w-full max-w-[1320px]">
+          <div className="flex flex-wrap items-baseline gap-x-[0.26em] font-display text-[clamp(2.1rem,9.6cqw,7rem)] font-light leading-[1.04] tracking-[-0.03em] text-[#A29D94]">
+            <div ref={s2Word1MaskRef} className="overflow-hidden pb-[0.06em]">
+              <span ref={s2Word1Ref} className="block">
+                Templates
+              </span>
+            </div>
+            <div ref={s2Word2MaskRef} className="overflow-hidden pb-[0.06em]">
+              <span ref={s2Word2Ref} className="block">
+                are
+              </span>
+            </div>
           </div>
 
-          <div
-            ref={s2Word2MaskRef}
-            className="overflow-hidden pl-[14%] md:pl-[26%]"
-          >
-            <span
-              ref={s2Word2Ref}
-              className="block font-display text-[clamp(2.4rem,7.8cqw,7.2rem)] font-light leading-[0.96] tracking-[-0.03em] text-[#8E8981]"
-            >
-              are
-            </span>
-          </div>
-
-          <div
-            ref={s2Word3MaskRef}
-            className="overflow-hidden pl-[6%] md:pl-[42%]"
-          >
+          <div ref={s2Word3MaskRef} className="-ml-[0.04em] mt-[0.1em] overflow-hidden pb-[0.08em] md:mt-[0.16em]">
             <span
               ref={s2Word3Ref}
-              className="block font-display text-[clamp(3rem,9.6cqw,9.2rem)] font-medium leading-[0.92] tracking-[-0.045em] text-[#F4F0E8]"
+              className="block font-display text-[clamp(2.8rem,14.2cqw,12rem)] font-semibold leading-[0.95] tracking-[-0.03em] text-[#F4F0E8]"
             >
               everywhere.
             </span>
@@ -437,14 +428,16 @@ export const AwakeningStage: React.FC<AwakeningStageProps> = ({
       <div
         ref={s3ContainerRef}
         aria-hidden={exhibitionActive}
-        className="pointer-events-none absolute inset-0 z-30 flex flex-col items-center justify-center bg-[#000000] px-[5%]"
+        className="pointer-events-none absolute inset-0 z-30 flex flex-col justify-center bg-[#000000] pl-[7%] pr-[12%] md:px-[8%]"
       >
-        <div className="w-full max-w-[1360px]">
-          <div className="flex items-center gap-6 md:gap-10 mb-2 md:mb-4 pl-[4%] md:pl-[8%]">
-            <div ref={s3PrefixMaskRef} className="overflow-hidden shrink-0">
+        {/* One punchline, one axis: Taste sits above a thin red rule that runs exactly as wide as
+            the italic word beneath it, so the three parts lock together as a single lockup. */}
+        <div className="mx-auto w-full max-w-[1320px]">
+          <div className="flex w-fit flex-col">
+            <div ref={s3PrefixMaskRef} className="overflow-hidden pb-[0.06em]">
               <span
                 ref={s3PrefixRef}
-                className="block font-display text-[clamp(1.45rem,3.6cqw,3.4rem)] font-light tracking-[-0.02em] text-[#9E9991]"
+                className="block font-display text-[clamp(3.2rem,20cqw,10rem)] font-light leading-[1] tracking-[-0.03em] text-[#B5B0A7]"
               >
                 Taste
               </span>
@@ -452,20 +445,16 @@ export const AwakeningStage: React.FC<AwakeningStageProps> = ({
             <div
               ref={s3RuleRef}
               aria-hidden="true"
-              className="h-px flex-1 max-w-[260px] bg-[#D43522]"
+              className="my-[clamp(0.9rem,3.2cqw,1.9rem)] h-px w-full bg-[#D43522]"
             />
-          </div>
-
-          <div
-            ref={s3TasteMaskRef}
-            className="overflow-hidden text-center md:text-right pr-0 md:pr-[6%]"
-          >
-            <span
-              ref={s3TasteRef}
-              className="inline-block studio-signature italic text-[clamp(5.2rem,24cqw,22.5rem)] font-normal leading-[0.82] tracking-[-0.025em] text-[#F7F4ED]"
-            >
-              isn’t<span className="text-[#D43522]">.</span>
-            </span>
+            <div ref={s3TasteMaskRef} className="overflow-hidden pr-[0.08em]">
+              <span
+                ref={s3TasteRef}
+                className="block studio-signature italic text-[clamp(7rem,50cqw,34rem)] font-normal leading-[0.86] tracking-[-0.025em] text-[#F7F4ED]"
+              >
+                isn’t<span className="text-[#D43522]">.</span>
+              </span>
+            </div>
           </div>
         </div>
       </div>

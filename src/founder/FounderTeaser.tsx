@@ -1,4 +1,5 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
+import { fitWords } from './fitText';
 import { FOUNDER, P1_CUTOUT, PORTRAITS, coverPosition } from './portraits';
 import { useScrollFx } from './useScrollFx';
 
@@ -46,6 +47,18 @@ export const FounderTeaser: React.FC<FounderTeaserProps> = ({
     return () => ro.disconnect();
   }, [isMobile, p.focus]);
 
+  // Display words are sized to the frame, so no headline is ever sliced by a border or the viewport edge
+  useLayoutEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const run = () => fitWords(el);
+    run();
+    const ro = new ResizeObserver(run);
+    ro.observe(el);
+    void document.fonts?.ready.then(run);
+    return () => ro.disconnect();
+  }, [isMobile]);
+
   useScrollFx(scrollHostRef, !reducedMotion, [isMobile]);
 
   const imgCls = 'absolute inset-0 h-full w-full object-cover select-none pointer-events-none';
@@ -67,7 +80,9 @@ export const FounderTeaser: React.FC<FounderTeaserProps> = ({
       {/* "THE MAN" — behind the figure */}
       <p
         aria-hidden="true"
-        data-fx-x={isMobile ? '10,-3' : '9,-3'}
+        data-fit
+        data-fit-max-cqw={isMobile ? 29 : 16.5}
+        data-fx-x={isMobile ? '4,-4' : '4,-4'}
         className={`pointer-events-none absolute font-display font-light leading-[0.78] tracking-[-0.055em] text-[#F2EFE9] select-none whitespace-nowrap ${
           isMobile
             ? 'left-[6%] top-[8.5%] text-[29cqw]'
@@ -106,9 +121,11 @@ export const FounderTeaser: React.FC<FounderTeaserProps> = ({
       >
         <h2
           id="founder-teaser-title"
-          data-fx-x={isMobile ? '-12,0' : '-8,0'}
-          className={`absolute font-display font-light leading-[0.74] tracking-[-0.055em] text-[#F2EFE9] select-none whitespace-nowrap ${
-            isMobile ? 'left-[1%] -bottom-[3.2%] text-[27.5cqw]' : '-left-[0.6%] -bottom-[4.6%] text-[16.5cqw]'
+          data-fit
+          data-fit-max-cqw={isMobile ? 27.5 : 16.5}
+          data-fx-x="-2,2"
+          className={`absolute font-display font-light leading-[0.8] tracking-[-0.055em] text-[#F2EFE9] select-none whitespace-nowrap ${
+            isMobile ? 'left-4 bottom-4 text-[22cqw]' : 'left-5 bottom-5 text-[14cqw]'
           }`}
         >
           <span className="sr-only">The man </span>BEHIND<span className="text-[#070707]">.</span>
@@ -127,7 +144,9 @@ export const FounderTeaser: React.FC<FounderTeaserProps> = ({
           </p>
           {!isMobile && (
             <p className="text-right text-[12.5px] leading-[1.45] text-[#F2EFE9]">
-              {FOUNDER.name} — {FOUNDER.title}
+              {FOUNDER.name}
+              <br />
+              {FOUNDER.title}
               <br />
               <span className="text-[#F2EFE9]/80">{FOUNDER.location}</span>
             </p>

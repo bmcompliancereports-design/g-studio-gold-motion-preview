@@ -94,7 +94,7 @@ export const BASELINE_VARIATIONS: readonly VariationRecord[] = Object.freeze([
     id: '03',
     name: 'Monograph',
     principle:
-      'Preserved Anchor Version 03 — sculptural serif counterpoint balanced against an oversized lower signature',
+      'Preserved Anchor Version 03: sculptural serif counterpoint balanced against an oversized lower signature',
     layout: '03' as BaseLayoutId,
     isAnchor: true,
     photoFit: 'cover' as PhotoFitMode,

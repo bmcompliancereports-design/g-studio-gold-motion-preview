@@ -342,7 +342,7 @@ export const KineticExhibition: React.FC<KineticExhibitionProps> = ({
             G<span className="text-[#D43522]">.</span> STUDIO
           </h1>
           <span className="hidden md:inline-block font-mono-index text-[10px] tracking-[0.14em] text-[#6E6A63] pr-40">
-            EXHIBITION · 01—10
+            EXHIBITION · 01 TO 10
           </span>
         </header>
 
@@ -369,7 +369,7 @@ export const KineticExhibition: React.FC<KineticExhibitionProps> = ({
                   }}
                   type="button"
                   onClick={() => handleCoverClick(work, idx)}
-                  aria-label={`${work.index} — ${work.title}`}
+                  aria-label={`${work.index} ${work.title}`}
                   className="group absolute left-0 top-0 block p-0 m-0 border-0 rounded-none bg-transparent text-left cursor-pointer focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#D43522] focus-visible:outline-offset-2 will-change-transform"
                   style={{
                     transformOrigin: 'left top',
@@ -388,7 +388,7 @@ export const KineticExhibition: React.FC<KineticExhibitionProps> = ({
                         imgRefs.current[idx] = el;
                       }}
                       src={work.image}
-                      alt={`${work.index} — ${work.title}`}
+                      alt={`${work.index} ${work.title}`}
                       decoding="async"
                       className="absolute inset-x-0 top-[-3%] block h-[106%] w-full object-cover [transition:scale_900ms_var(--ease-editorial)] group-hover:scale-[1.03] group-focus-visible:scale-[1.03]"
                     />
@@ -513,7 +513,7 @@ export const KineticExhibition: React.FC<KineticExhibitionProps> = ({
           <div className={`grid gap-12 ${isMobile ? 'grid-cols-1' : 'grid-cols-12'}`}>
             <div className={isMobile ? '' : 'col-span-5 col-start-2'}>
               <p className="font-display text-[clamp(1.15rem,1.85cqw,1.65rem)] font-light leading-[1.45] tracking-[-0.02em] text-[#D8D4CC]">
-                Fine-tuned aesthetics and restrained interactive craft—built with
+                Fine-tuned aesthetics and restrained interactive craft, built with
                 architectural rigor, deliberate negative space, and enduring
                 typographic clarity.
               </p>

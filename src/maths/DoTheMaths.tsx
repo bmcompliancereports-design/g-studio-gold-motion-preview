@@ -203,7 +203,7 @@ export const DoTheMaths: React.FC<DoTheMathsProps> = ({ isMobile, reducedMotion,
     try {
       window.localStorage.setItem(STORE_KEY, JSON.stringify(state));
     } catch {
-      /* storage unavailable — the calculator still works for this visit */
+      /* storage unavailable: the calculator still works for this visit */
     }
   }, [state]);
 
@@ -256,12 +256,12 @@ export const DoTheMaths: React.FC<DoTheMathsProps> = ({ isMobile, reducedMotion,
 
   const takeaway =
     r.paybackMonths === null
-      ? 'At these numbers, a custom build does not pay for itself. A lighter fix — or no build at all — may be the smarter call.'
+      ? 'At these numbers, a custom build does not pay for itself. A lighter fix, or no build at all, may be the smarter call.'
       : r.paybackMonths <= 36
         ? `At these numbers, the build pays for itself in about ${payback(r.paybackMonths)}, then keeps returning roughly ${money(r.netSavings, currency)} a year.`
-        : `At these numbers, payback takes about ${payback(r.paybackMonths)} — longer than most businesses should wait. Worth rethinking the scope.`;
+        : `At these numbers, payback takes about ${payback(r.paybackMonths)}, which is longer than most businesses should wait. Worth rethinking the scope.`;
 
-  const lbl = 'font-mono-index text-[11px] tracking-[0.14em] text-[#BDB8B0] uppercase';
+  const lbl = 'font-mono-index text-[10.5px] tracking-[0.04em] text-[#BDB8B0] uppercase md:text-[11px] md:tracking-[0.14em]';
 
   return (
     <section
@@ -270,17 +270,16 @@ export const DoTheMaths: React.FC<DoTheMathsProps> = ({ isMobile, reducedMotion,
       aria-labelledby="dtm-title"
       className="relative z-10 w-full overflow-x-clip bg-[#070707] text-[#F2EFE9]"
     >
-      <div className={isMobile ? 'px-5 pt-20 pb-8' : 'px-[5.5%] pt-[16vh] pb-[10vh]'}>
+      <div className={isMobile ? 'pl-5 pr-12 pt-20 pb-8' : 'px-[5.5%] pt-[16vh] pb-[10vh]'}>
         {/* ------------------------- Intro ------------------------- */}
-        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-[#F2EFE9]/14 pb-3">
-          <p className={lbl}>(05) Do the maths</p>
-          <p className={`${lbl} text-right`}>Illustrative decision tool</p>
+        <div className="border-b border-[#F2EFE9]/14 pb-3">
+          <p className={`${lbl} leading-[1.6]`}>(07) DO THE MATHS · ILLUSTRATIVE DECISION TOOL</p>
         </div>
         <h2
           id="dtm-title"
-          data-fx-x={isMobile ? '4,-1' : '3,-1'}
-          className={`mt-4 whitespace-nowrap font-display font-light leading-[0.82] tracking-[-0.055em] ${
-            isMobile ? 'text-[24cqw]' : 'text-[11.6cqw]'
+          data-fx-x="1,-1"
+          className={`-ml-[0.035em] mt-4 whitespace-nowrap font-display font-light leading-[0.82] tracking-[-0.055em] ${
+            isMobile ? 'text-[21.5cqw]' : 'text-[11.6cqw]'
           }`}
         >
           {isMobile ? (
@@ -301,20 +300,18 @@ export const DoTheMaths: React.FC<DoTheMathsProps> = ({ isMobile, reducedMotion,
               isMobile ? 'text-[22px]' : 'col-span-6 col-start-1 text-[clamp(22px,2.2cqw,34px)]'
             }`}
           >
-            A better website is not only about taste. It should also reduce friction, save time and{' '}
-            <span className="studio-signature italic">justify its cost</span>.
+            Good design earns its keep. It cuts friction, saves hours, and justifies its cost.
           </p>
           <p className={`text-[13.5px] leading-[1.6] text-[#BDB8B0] ${isMobile ? '' : 'col-span-4 col-start-9 self-end'}`}>
-            Adjust the numbers to match your business. Everything below is calculated from your inputs and the
-            assumptions you can see and edit — it is a way to think through the decision, not a forecast or a
-            guarantee.
+            Adjust the numbers to match your business. Every figure below responds to your inputs and editable assumptions.
+            Use it to test the decision, not as a forecast or guarantee.
           </p>
         </div>
 
         {/* ------------------------- Presets ------------------------- */}
         <div className="mt-12">
           <div className="flex flex-wrap items-baseline justify-between gap-3">
-            <p className={lbl}>Examples — sample values, not guaranteed results</p>
+            <p className={lbl}>EXAMPLES: SAMPLE VALUES, NOT GUARANTEED RESULTS</p>
             <div className="flex items-center gap-1" role="group" aria-label="Currency">
               {(['USD', 'PHP'] as Currency[]).map((c) => (
                 <button
@@ -350,7 +347,7 @@ export const DoTheMaths: React.FC<DoTheMathsProps> = ({ isMobile, reducedMotion,
             })}
           </div>
           {presetId === 'custom' && (
-            <p className="mt-2 text-[12px] text-[#A8A39B]">Custom values — your own scenario.</p>
+            <p className="mt-2 text-[12px] text-[#A8A39B]">Custom values: your own scenario.</p>
           )}
           {currency === 'PHP' && (
             <p className="mt-2 text-[12px] text-[#A8A39B]">
@@ -378,7 +375,7 @@ export const DoTheMaths: React.FC<DoTheMathsProps> = ({ isMobile, reducedMotion,
 
             <details className="group mt-4 border border-[#F2EFE9]/18">
               <summary className="flex min-h-[48px] cursor-pointer list-none items-center justify-between px-4 text-[13.5px] text-[#F2EFE9]">
-                <span>Assumptions — edit them</span>
+                <span>Assumptions: edit them</span>
                 <span aria-hidden="true" className="font-mono-index text-[#D43522] transition-transform group-open:rotate-45">+</span>
               </summary>
               <div className="px-4 pb-4">
@@ -519,7 +516,7 @@ export const DoTheMaths: React.FC<DoTheMathsProps> = ({ isMobile, reducedMotion,
 
       {/* iPhone: live summary stays in view while editing */}
       {isMobile && (
-        <div className="sticky bottom-0 z-20 flex items-center justify-between gap-3 border-t border-[#F2EFE9]/18 bg-[#070707]/92 px-5 py-3 backdrop-blur-[6px]">
+        <div className="sticky bottom-0 z-20 flex items-center justify-between gap-3 border-t border-[#F2EFE9]/18 bg-[#070707]/92 py-3 pl-5 pr-14 backdrop-blur-[6px] md:px-5">
           <div>
             <p className="font-mono-index text-[10.5px] tracking-[0.12em] text-[#BDB8B0]">NET SAVINGS / YR</p>
             <p className="font-mono-index text-[15px] tabular-nums">{m(savings)}</p>

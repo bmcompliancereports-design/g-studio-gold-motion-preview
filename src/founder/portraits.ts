@@ -35,13 +35,15 @@ export const PORTRAITS: Record<Portrait['id'], Portrait> = {
   },
   p2: {
     id: 'p2',
-    index: '05',
+    index: '04',
     title: 'The Introduction',
     word: 'GEOFF G.',
     src: p2,
-    focus: { x: 0.65, y: 0.29 },
-    edge: '#363233',
-    alt: 'Geoff G., waist-up in a black t-shirt against a grey studio backdrop, looking toward the left',
+    // wide studio portrait (4:3): subject on the right, clean dark-grey negative space on the left
+    focus: { x: 0.72, y: 0.22 },
+    // measured from the photograph's own backdrop at its left edge, so the portrait can melt into this tone
+    edge: '#363130',
+    alt: 'Geoff G. in a black t-shirt, framed on the right against a dark grey studio backdrop, smiling slightly and looking up and to the left',
   },
   // The original Portrait 03 was withdrawn: its hair shows a woven AI-upscaling pattern and the
   // cheek carries semi-transparent specks that cannot be cleaned without regenerating the face.
@@ -69,7 +71,8 @@ export const PORTRAITS: Record<Portrait['id'], Portrait> = {
   },
   p5: {
     id: 'p5',
-    index: '04',
+    // unnumbered: the chapter numbers (03) Vision and (04) Introduction stay unique across the narrative
+    index: '',
     title: 'The Reflection',
     word: 'REFLECTION',
     src: p5,
@@ -88,6 +91,14 @@ export const FOUNDER = {
   name: 'GEOFF G.',
   title: 'Founder & Product Builder',
   location: 'Los Baños, Philippines',
+} as const;
+
+/** The Introduction card copy, verbatim. */
+export const INTRO = {
+  place: 'LOS BAÑOS, LAGUNA · FOUNDER & PRODUCT BUILDER',
+  name: 'GEOFF G.',
+  lead: 'I started with words. Now I build worlds around them.',
+  body: 'Before designing for commercial clients, I built working software for a local government unit where technology cannot afford to be decorative. Three of those web platforms now operate in Barangay Batong Malake, with one scheduled for deployment across 13 more barangays this year.',
 } as const;
 
 /**
