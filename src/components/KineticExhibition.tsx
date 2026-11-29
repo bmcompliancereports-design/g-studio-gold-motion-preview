@@ -32,7 +32,7 @@ interface KineticExhibitionProps {
 
 const TOTAL_WORKS = EXHIBITION_WORKS.length;
 const FOCUS_START = 0.0;
-const FOCUS_END = TOTAL_WORKS - 0.85; // 9.15 — Project 10 sits in upper-middle right as pinned stage releases
+const FOCUS_END = TOTAL_WORKS - 0.85; // 9.15 - Project 10 sits in upper-middle right as pinned stage releases
 
 export const KineticExhibition: React.FC<KineticExhibitionProps> = ({
   scrollHostRef,
@@ -272,6 +272,41 @@ export const KineticExhibition: React.FC<KineticExhibitionProps> = ({
     };
   }, [applyProgress, isMobile, reducedMotion, scrollHostRef, syncBaseDimensions]);
 
+  // Header collision guard: when the pinned stage releases, the lower chrome ("Works.", "10 / 10", the
+  // project index) rides up the screen. It dissolves well before it can reach the fixed top-right strip
+  // (Mute / Replay / Settings), so the two can never overlap. Scroll-linked, smoothstep-shaped, never linear.
+  useEffect(() => {
+    const host = scrollHostRef.current;
+    const chrome = chromeBottomRef.current;
+    if (!host || !chrome) return;
+    let frame = 0;
+    const apply = () => {
+      const vh = host.clientHeight || 1;
+      const top = chrome.getBoundingClientRect().top - host.getBoundingClientRect().top;
+      // fully visible while it is in its resting place, gone by the time it is a third of the way up the screen
+      const raw = Math.max(0, Math.min(1, (top - vh * 0.3) / (vh * 0.22)));
+      const t = raw * raw * (3 - 2 * raw);
+      chrome.style.setProperty('--chrome-fade', t.toFixed(3));
+      Array.from(chrome.children).forEach((child) => {
+        (child as HTMLElement).style.visibility = t < 0.02 ? 'hidden' : '';
+      });
+    };
+    const onScroll = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(apply);
+    };
+    apply();
+    host.addEventListener('scroll', onScroll, { passive: true });
+    const ro = new ResizeObserver(onScroll);
+    ro.observe(host);
+    return () => {
+      cancelAnimationFrame(frame);
+      host.removeEventListener('scroll', onScroll);
+      ro.disconnect();
+      chrome.style.removeProperty('--chrome-fade');
+    };
+  }, [scrollHostRef, chromeBottomRef]);
+
   const handleJumpToProject = (index: number) => {
     const host = scrollHostRef.current;
     const runway = runwayRef.current;
@@ -402,7 +437,7 @@ export const KineticExhibition: React.FC<KineticExhibitionProps> = ({
         {/* Lower-Left "Works." Label & Lower-Right Compact Active-Project Index */}
         <div
           ref={chromeBottomRef}
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex items-end justify-between px-[5%] md:px-[4%] pb-5 md:pb-7"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex items-end justify-between px-[5%] md:px-[4%] pb-5 md:pb-7 [&>*]:opacity-[var(--chrome-fade,1)]"
         >
           {/* Lower-left restrained "Works." label (scrolls up naturally when pinned stage releases) */}
           <div className="select-none">

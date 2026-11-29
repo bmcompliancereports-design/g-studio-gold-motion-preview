@@ -4,12 +4,14 @@ import { FilmGrainOverlay } from '../components/FilmGrainOverlay';
 import { EASE_EXIT, EASE_OUT, maskExit, maskRise } from '../motion/editorial';
 import { fitWords } from './fitText';
 import { useScrollFx } from './useScrollFx';
+import { CARD_1, CARD_2, CARD_3, CARD_4, CLOSING, GOVERNANCE } from './copy';
+import { DiagramA, DiagramB } from './GovernanceDiagrams';
+import { ScrambleTitle } from './ScrambleTitle';
 import {
   FOUNDER,
-  INTRO,
-  P1_CUTOUT,
   PORTRAITS,
   PORTRAIT_SIZE,
+  PROFILE,
   Portrait,
   SEQUENCE,
   coverPosition,
@@ -20,8 +22,10 @@ interface FounderExperienceProps {
   isMobile: boolean;
   reducedMotion: boolean;
   onClose: () => void;
-  /** Kept for API compatibility; the closing frame now offers only "Back to works" and "Replay film". */
+  /** Kept for API compatibility. */
   onContinue?: () => void;
+  /** "Start a project" on the closing card: the overlay closes, then the studio scrolls to the inquiry section. */
+  onStartProject?: () => void;
 }
 
 type Phase = 'loading' | 'sequence' | 'settled';
@@ -109,6 +113,7 @@ export const FounderExperience: React.FC<FounderExperienceProps> = ({
   isMobile,
   reducedMotion,
   onClose,
+  onStartProject,
 }) => {
   const rootRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -124,7 +129,6 @@ export const FounderExperience: React.FC<FounderExperienceProps> = ({
   const [paused, setPaused] = useState(false);
   const [stageH, setStageH] = useState(0);
   const [clock, setClock] = useState('00:00');
-  const [atEnd, setAtEnd] = useState(false); // closing frame is on screen: its own Replay film control takes over
 
   /* ---------------------------- open / close ----------------------------- */
 
@@ -485,58 +489,40 @@ export const FounderExperience: React.FC<FounderExperienceProps> = ({
     if (settled && scrollRef.current) fitWords(scrollRef.current);
   }, [settled, isMobile]);
 
+  /* STORY CARD 1: one heading, one subheading, one paragraph. The portrait keeps the whole head clear. */
   const introContent = (
     <>
-      {isMobile && (
-        <p data-label="p2" className="font-mono-index text-[11px] tracking-[0.14em] text-[#F2EFE9] opacity-0">
-          <span className="text-[#F2EFE9]/70">({PORTRAITS.p2.index})</span> {PORTRAITS.p2.title.toUpperCase()}
-        </p>
-      )}
-      <p
-        data-intro
-        className={`font-mono-index text-[10.5px] leading-[1.5] tracking-[0.1em] text-[#F2EFE9]/80 opacity-0 md:text-[11px] ${
-          isMobile ? 'mt-3' : ''
-        }`}
-      >
-        <span className="whitespace-nowrap">{INTRO.place.split(' · ')[0]} ·</span>{' '}
-        <span className="whitespace-nowrap">{INTRO.place.split(' · ')[1]}</span>
-      </p>
       <h2
         data-word="p2"
         data-fit
-        data-fit-max-cqw={isMobile ? 15 : 8.4}
-        data-fit-right={isMobile ? 52 : 0}
-        className={`w-fit whitespace-nowrap font-display font-light leading-[0.92] tracking-[-0.055em] text-[#F2EFE9] opacity-0 ${
-          isMobile ? 'mt-3 text-[14cqw]' : 'mt-4 text-[8cqw]'
+        data-fit-max-cqw={isMobile ? 14.5 : 7.4}
+        data-fit-right={0}
+        className={`w-fit whitespace-nowrap font-display font-light leading-[0.9] tracking-[-0.055em] text-[#F2EFE9] opacity-0 ${
+          isMobile ? 'text-[13cqw]' : 'text-[7cqw]'
         }`}
       >
-        {INTRO.name}
+        <span className="block">JACK OF</span>
+        <span className="block">
+          ALL TRADES<span className="text-[#D43522]">.</span>
+        </span>
       </h2>
       <p
         data-intro
-        className={`max-w-[30ch] font-display font-light leading-[1.28] tracking-[-0.012em] text-[#F2EFE9] opacity-0 ${
-          isMobile ? 'mt-4 text-[17.5px]' : 'mt-6 text-[clamp(20px,1.8cqw,28px)]'
+        className={`font-mono-index text-[10.5px] leading-[1.5] tracking-[0.1em] text-[#F2EFE9]/85 opacity-0 md:text-[11px] ${
+          isMobile ? 'mt-4' : 'mt-5'
         }`}
       >
-        {INTRO.lead}
+        <span className="whitespace-nowrap">{CARD_1.sub.split(' · ')[0]} ·</span>{' '}
+        <span className="whitespace-nowrap">{CARD_1.sub.split(' · ')[1]}</span>
       </p>
       <p
         data-intro
-        className={`max-w-[46ch] font-display leading-[1.62] text-[#D6D1C8] opacity-0 ${
-          isMobile ? 'mt-4 text-[14px]' : 'mt-5 text-[clamp(14.5px,1.1cqw,17px)]'
+        className={`font-display leading-[1.62] text-[#D6D1C8] opacity-0 ${
+          isMobile ? 'mt-4 max-w-[34ch] text-[14px]' : 'mt-6 max-w-[48ch] text-[clamp(14.5px,1.12cqw,17px)]'
         }`}
       >
-        {INTRO.body}
+        {CARD_1.body}
       </p>
-      {!isMobile && (
-        <p
-          data-intro
-          className="mt-8 inline-flex items-center gap-3 font-mono-index text-[11px] tracking-[0.14em] text-[#F2EFE9] opacity-0"
-        >
-          <span aria-hidden="true" className="inline-block h-px w-8 bg-[#D43522]" />
-          SCROLL THE STORY
-        </p>
-      )}
     </>
   );
 
@@ -623,7 +609,11 @@ export const FounderExperience: React.FC<FounderExperienceProps> = ({
           </div>
 
           <div className={`absolute ${frameInset}`}>
-            <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-4 px-4 pt-3 md:px-5 md:pt-4">
+            <div
+              className={`absolute inset-x-0 top-0 flex items-start justify-between gap-4 px-4 pt-3 transition-opacity duration-700 [transition-timing-function:cubic-bezier(0.22,1,0.36,1)] md:px-5 md:pt-4 ${
+                settled ? 'opacity-0' : 'opacity-100'
+              }`}
+            >
               <p className="font-mono-index text-[10.5px] tracking-[0.1em] text-[#F2EFE9] md:text-[11px] md:tracking-[0.14em]">
                 G<span className="text-[#D43522]">.</span> STUDIO · THE MAN BEHIND
               </p>
@@ -634,31 +624,31 @@ export const FounderExperience: React.FC<FounderExperienceProps> = ({
               )}
             </div>
 
-            {/* portrait index + title (shifting typography). On mobile the Introduction label lives in its type zone. */}
+            {/* portrait index + title (shifting typography). The settled card carries its own heading instead. */}
             <div
               className={`absolute ${isMobile ? 'left-4 top-[7.5%]' : 'left-5 top-[11%]'} h-[20px] w-[70%]`}
             >
-              {SEQUENCE.filter((id) => !(isMobile && id === 'p2')).map((id) => (
-                <p
-                  key={id}
-                  data-label={id}
-                  className="absolute left-0 top-0 whitespace-nowrap font-mono-index text-[11px] tracking-[0.14em] text-[#F2EFE9] opacity-0"
-                >
-                  {PORTRAITS[id].index ? (
-                    <>
-                      <span className="text-[#F2EFE9]/70">({PORTRAITS[id].index})</span> {PORTRAITS[id].title.toUpperCase()}
-                    </>
-                  ) : (
-                    PORTRAITS[id].title.toUpperCase()
-                  )}
-                </p>
-              ))}
+              {SEQUENCE.map((id) =>
+                id === 'p2' ? (
+                  <p key={id} data-label={id} aria-hidden="true" className="sr-only">
+                    {PORTRAITS[id].title}
+                  </p>
+                ) : (
+                  <p
+                    key={id}
+                    data-label={id}
+                    className="absolute left-0 top-0 whitespace-nowrap font-mono-index text-[11px] tracking-[0.14em] text-[#F2EFE9] opacity-0"
+                  >
+                    <span className="text-[#F2EFE9]/70">({PORTRAITS[id].index})</span> {PORTRAITS[id].title.toUpperCase()}
+                  </p>
+                )
+              )}
             </div>
           </div>
 
           {/* THE INTRODUCTION: desktop keeps every word inside the left 48% negative space of the portrait */}
           {!isMobile && (
-            <div className="absolute z-[5] flex w-[calc(48%-5.5%-2.75rem)] flex-col items-start left-[calc(5.5%+1.25rem)] top-[25%]">
+            <div className="absolute z-[5] flex w-[calc(48%-5.5%-2.75rem)] flex-col items-start left-[calc(5.5%+1.25rem)] top-[23%]">
               {introContent}
             </div>
           )}
@@ -697,9 +687,9 @@ export const FounderExperience: React.FC<FounderExperienceProps> = ({
             isMobile={isMobile}
             vh={stageH}
             hostRef={scrollRef}
-            onReplay={replay}
+            reducedMotion={reducedMotion}
             onClose={() => handleClose()}
-            onAtEnd={setAtEnd}
+            onStart={() => handleClose(onStartProject)}
           />
         )}
       </div>
@@ -720,8 +710,8 @@ export const FounderExperience: React.FC<FounderExperienceProps> = ({
             </button>
           </>
         )}
-        {/* one Replay at a time: on the closing frame the in-page "Replay film" control takes over */}
-        {settled && !reducedMotion && !atEnd && (
+        {/* the dock owns the only Replay: the closing card carries no second one */}
+        {settled && !reducedMotion && (
           <button type="button" onClick={replay} className={ctrl}>
             Replay
           </button>
@@ -740,295 +730,378 @@ export const FounderExperience: React.FC<FounderExperienceProps> = ({
 const ctrl =
   'min-h-[44px] min-w-[64px] px-4 font-mono-index text-[11px] tracking-[0.14em] text-[#F2EFE9]/85 uppercase transition-colors duration-500 hover:bg-[#F2EFE9]/10 hover:text-[#F2EFE9] focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#F2EFE9] cursor-pointer';
 
+
 /* -------------------------------------------------------------------------- */
-/* The story: copy is set verbatim                                            */
+/* The story. Copy lives in ./copy and is set verbatim.                       */
+/* Every card carries exactly one heading and one subheading, and each card    */
+/* is composed differently: nothing here is a template.                       */
 /* -------------------------------------------------------------------------- */
 
-const PLATFORMS = [
-  {
-    title: 'Project Bantay',
-    tag: 'PUBLIC LEGISLATIVE ARCHIVE',
-    copy: 'Stores barangay ordinances, resolutions, session minutes, and official records in one searchable public repository. Residents pull documents online instead of making repeat trips to the hall and spending on fare. Contributed to Barangay Batong Malake ranking 1st in this year’s inaugural Legislative Awards.',
-  },
-  {
-    title: 'Project Gabay',
-    tag: 'DIGITAL CITIZEN’S CHARTER',
-    copy: 'Publishes all 23 barangay services online with exact fees and documentary requirements upfront. Residents and visitors know what to bring and what to pay before stepping into line.',
-  },
-  {
-    title: 'KP Quest',
-    tag: 'PLAY-TO-LEARN BARANGAY JUSTICE APP',
-    copy: 'Turns Katarungang Pambarangay procedure into interactive stages. Completing each stage unlocks practical field tools, including KP Gabay, the KP Timeline Simulator, and [INSERT 3RD UNLOCKABLE TOOL].',
-  },
-] as const;
-
-const RECORD = [
-  ['SGLGB Recipient', 'Key contributor in bringing Barangay Batong Malake to national recognition under the Seal of Good Local Governance for Barangay.'],
-  ['LTIA Track Record', 'Part of the team behind 7 Municipal wins in the Lupong Tagapamayapa Incentives Awards, advancing 4 times to Provincial, 2 times to Regional, and earning a National Nominee spot.'],
-  ['2024 · Provincial Government of Laguna', 'Recognized for excellence as Lupon Secretary, sustaining Batong Malake’s unbroken winning streak since taking the post.'],
-  ['2025 · DILG Special Recognition', 'Awarded Dedicated and Most Innovative Local Government Leader by the Department of the Interior and Local Government.'],
-  ['Year-End Governance Audit · Rank 1', 'Closed the year helping lead Barangay Batong Malake to first place in the most technical and demanding local governance audit.'],
-] as const;
-
-const eyebrow = 'font-mono-index text-[11px] tracking-[0.14em] text-[#F2EFE9]/80';
+const mono = 'font-mono-index text-[11px] tracking-[0.14em]';
+const EASE = '[transition-timing-function:cubic-bezier(0.22,1,0.36,1)]';
+const SHADE = '#151313'; // the dark the side-view portrait melts into on phones
 
 const FounderStory: React.FC<{
   isMobile: boolean;
   vh: number;
   hostRef: React.RefObject<HTMLDivElement | null>;
-  onReplay: () => void;
+  reducedMotion: boolean;
   onClose: () => void;
-  onAtEnd: (atEnd: boolean) => void;
-}> = ({ isMobile, vh, hostRef, onReplay, onClose, onAtEnd }) => {
+  onStart: () => void;
+}> = ({ isMobile, vh, hostRef, reducedMotion: reduced, onClose, onStart }) => {
   const H = vh || 800;
   const m = isMobile;
-  const p5 = PORTRAITS.p5;
-  const p4 = PORTRAITS.p4;
-  const p1 = PORTRAITS.p1;
-  const pos = (p: Portrait) => `${(p.focus.x * 100).toFixed(1)}% ${(p.focus.y * 100).toFixed(1)}%`;
-  const ctaRef = useRef<HTMLDivElement>(null);
+  const [W, setW] = useState(0);
 
-  // while the closing controls are fully on screen the dock drops its own Replay, so there is never a duplicate
-  useEffect(() => {
-    const el = ctaRef.current;
-    const root = hostRef.current;
-    if (!el || !root) return;
-    const io = new IntersectionObserver(([e]) => onAtEnd(e.isIntersecting), { root, threshold: 0.95 });
-    io.observe(el);
-    return () => {
-      io.disconnect();
-      onAtEnd(false);
-    };
-  }, [hostRef, onAtEnd]);
+  useLayoutEffect(() => {
+    const host = hostRef.current;
+    if (!host) return;
+    const read = () => setW(host.clientWidth);
+    read();
+    const ro = new ResizeObserver(read);
+    ro.observe(host);
+    return () => ro.disconnect();
+  }, [hostRef]);
+
+  // The side-view card needs the photograph and the copy side by side. On a tall, narrow viewport it stacks instead.
+  const stack = m || (W > 0 && H > 0.86 * W);
 
   return (
     <>
-      {/* ORIGIN */}
-      <section data-fx-scene className="relative w-full overflow-hidden bg-[#070707]" style={{ height: m ? H * 1.25 : H * 1.3 }}>
-        <div
-          className={`absolute overflow-hidden ${m ? 'left-0 right-0 top-[6%] h-[56%]' : 'right-0 top-[12%] h-[76%] w-[54%]'}`}
-          data-fx-slit="44"
-          data-fx-range="0.05,0.5"
-          style={{ backgroundColor: p5.edge }}
-        >
-          <img
-            src={p5.src}
-            alt={p5.alt}
-            data-fx-scale="1.2,1"
-            data-fx-range="0,0.8"
-            className="absolute inset-0 h-full w-full object-cover"
-            style={{ objectPosition: m ? `${p5.focus.x * 100}% 26%` : pos(p5) }}
-          />
-        </div>
-        <p className={`absolute ${eyebrow} ${m ? 'left-5 top-[2.4%]' : 'left-[5.5%] top-[8%]'}`}>ORIGIN</p>
-        <div className={`absolute ${m ? 'left-5 right-3 top-[64%]' : 'left-[5.5%] top-[34%]'}`}>
-          <p data-fx-x={m ? '2,-2' : '7,-5'} className={`whitespace-nowrap font-display font-light leading-[0.9] tracking-[-0.05em] ${m ? 'text-[10.4cqw]' : 'text-[7.6cqw]'}`}>
-            I started with words.
-          </p>
-          <p data-fx-x={m ? '-1,1' : '-3,6'} className={`mt-[0.2em] whitespace-nowrap font-display font-light leading-[0.9] tracking-[-0.05em] ${m ? 'text-[9.4cqw]' : 'text-[7.6cqw]'}`}>
-            Now I build worlds{m ? <br /> : ' '}
-            <span className="studio-signature italic">around them</span>
-            <span className="text-[#D43522]">.</span>
-          </p>
-        </div>
-      </section>
-
-      {/* PRACTICE (editorial white) */}
-      <section data-fx-scene className="relative w-full overflow-hidden bg-[#F2EFE9] text-[#0B0B0B]">
-        <div className={`${m ? 'pl-5 pr-12 pt-16 pb-20' : 'px-[5.5%] pt-[14vh] pb-[14vh]'}`}>
-          <div className="flex items-baseline justify-between border-b border-[#0B0B0B]/20 pb-3">
-            <p className="font-mono-index text-[11px] tracking-[0.14em] text-[#0B0B0B]/75">PRACTICE</p>
-            <p className="font-display text-[15px] text-[#0B0B0B]">My work brings together</p>
+      {/* ============ CARD 2: WORDS AND PAINT. Restored side-view portrait ============ */}
+      <section
+        data-fx-scene
+        aria-labelledby="story-words-paint"
+        className="relative w-full overflow-hidden"
+        style={{ backgroundColor: stack ? SHADE : PROFILE.edge, minHeight: stack ? undefined : H }}
+      >
+        {stack ? (
+          <div
+            className="relative w-full overflow-hidden"
+            style={{ height: Math.round(Math.min(H * 0.54, (W || 390) * 1.16)), backgroundColor: PROFILE.edge }}
+          >
+            <img
+              src={PROFILE.src}
+              alt={PROFILE.alt}
+              draggable={false}
+              data-fx-scale="1.07,1"
+              data-fx-range="0,0.6"
+              className="absolute inset-0 h-full w-full max-w-none select-none object-cover [transform-origin:72%_0%]"
+              style={{ objectPosition: '88% 0%' }}
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-[44%]"
+              style={{ background: 'linear-gradient(to bottom, rgba(21,19,19,0) 0%, rgba(21,19,19,0.58) 58%, #151313 100%)' }}
+            />
           </div>
-          {['editorial design,', 'visual storytelling,', 'civic communication', 'and digital development.'].map((line) => (
-            <div key={line} className="relative overflow-hidden border-b border-[#0B0B0B]/20">
-              <p
-                className={`py-[0.12em] font-display font-light leading-[0.98] tracking-[-0.05em] ${m ? 'text-[10.2cqw]' : 'whitespace-nowrap text-[8.4cqw]'}`}
-              >
-                {line.endsWith('.') ? (
-                  <>
-                    {line.slice(0, -1)}
-                    <span className="text-[#D43522]">.</span>
-                  </>
-                ) : (
-                  line
-                )}
-              </p>
-            </div>
-          ))}
-        </div>
-      </section>
+        ) : (
+          <>
+            <img
+              src={PROFILE.src}
+              alt={PROFILE.alt}
+              draggable={false}
+              data-fx-scale="1.06,1"
+              data-fx-range="0,0.6"
+              className="absolute inset-0 h-full w-full max-w-none select-none object-cover [transform-origin:80%_0%]"
+              style={{ objectPosition: 'right top' }}
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 left-0 w-[54%]"
+              style={{ background: 'linear-gradient(to right, rgba(12,11,11,0.62) 0%, rgba(12,11,11,0.3) 62%, rgba(12,11,11,0) 100%)' }}
+            />
+          </>
+        )}
 
-      {/* METHOD */}
-      <section data-fx-scene className="relative w-full overflow-hidden bg-[#070707]" style={{ height: m ? H * 1.35 : H * 1.2 }}>
         <div
-          className={`absolute overflow-hidden ${m ? 'inset-x-0 top-0 h-[58%]' : 'right-0 top-0 h-full w-[58%]'}`}
-          data-fx-wipe={m ? 'down' : 'right'}
-          data-fx-range="0.02,0.42"
-          style={{ backgroundColor: p4.edge }}
+          className={`relative z-[2] ${stack ? 'pb-24 pl-5 pr-12 pt-3' : 'flex flex-col justify-center'}`}
+          style={
+            stack
+              ? undefined
+              : { width: '50%', minHeight: H, paddingLeft: '5.5cqw', paddingRight: '3.2cqw', paddingTop: Math.round(H * 0.12), paddingBottom: Math.round(H * 0.14) }
+          }
         >
-          <img
-            src={p4.src}
-            alt={p4.alt}
-            data-fx-y="6,-6"
-            className="absolute inset-x-0 -top-[6%] h-[112%] w-full object-cover"
-            style={{ objectPosition: m ? `${p4.focus.x * 100}% 20%` : pos(p4) }}
-          />
-        </div>
-        <div className={`absolute ${m ? 'left-5 right-12 top-[62%]' : 'left-[5.5%] top-[26%] w-[40%]'}`}>
-          <p className={eyebrow}>METHOD</p>
-          <p
-            data-fx-y="18,-10"
-            className={`mt-5 font-display font-light leading-[1.18] tracking-[-0.025em] text-[#F2EFE9] ${m ? 'text-[22px]' : 'text-[clamp(22px,2.35cqw,38px)]'}`}
+          <p className={`${mono} text-[#F2EFE9]/85`}>{CARD_2.sub}</p>
+          <h2
+            id="story-words-paint"
+            data-fit={stack ? undefined : ''}
+            data-fit-max-cqw={5.6}
+            data-fit-right={6}
+            className={`mt-6 font-display font-light leading-[0.96] tracking-[-0.05em] text-[#F2EFE9] ${
+              stack ? 'text-[11.6cqw]' : 'w-fit whitespace-nowrap text-[5cqw]'
+            }`}
           >
-            I approach websites{' '}
-            <span className="studio-signature italic text-[1.12em]">the way an editor approaches a story</span>: deciding what
-            matters, removing what doesn’t, and giving every element a reason to exist.
-          </p>
+            <span className="block">{CARD_2.lines[0]}</span>
+            <span className="block">{CARD_2.lines[1]}</span>
+            <span
+              className={`studio-signature mt-[0.12em] block italic leading-[1.02] tracking-[-0.01em] ${
+                stack ? 'text-[0.76em]' : 'text-[0.74em]'
+              }`}
+            >
+              {CARD_2.italic}
+              <span className="text-[#D43522]">.</span>
+            </span>
+          </h2>
+          <div
+            className={`mt-8 space-y-5 font-display leading-[1.62] text-[#D6D1C8] ${
+              stack ? 'max-w-[36ch] text-[14px]' : 'max-w-[47ch] text-[clamp(14.5px,1.1cqw,17px)]'
+            }`}
+          >
+            {CARD_2.body.map((para) => (
+              <p key={para.slice(0, 24)}>{para}</p>
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* BUILT FOR USE (vermilion) */}
-      <section data-fx-scene className="relative flex w-full items-center overflow-hidden bg-[#B3241A]" style={{ minHeight: H * (m ? 0.92 : 0.9) }}>
-        <div aria-hidden="true" className={`pointer-events-none absolute border border-[#F2EFE9]/40 ${m ? 'inset-[4.5%]' : 'inset-x-[5.5%] inset-y-[9%]'}`} />
-        <div className={`${m ? 'pl-[9%] pr-[13%] py-[18%]' : 'px-[9%] py-[14vh]'}`}>
-          <p className="font-mono-index text-[11px] tracking-[0.14em] text-[#F2EFE9]">BUILT FOR USE</p>
-          <p
-            className={`mt-6 font-display font-light leading-[1.04] tracking-[-0.04em] text-[#F2EFE9] ${m ? 'text-[8.8cqw]' : 'text-[5.1cqw]'}`}
+      {/* ============ CARD 3: METHOD. High contrast, set to the right ============ */}
+      <section
+        data-fx-scene
+        aria-labelledby="story-method"
+        className="relative w-full overflow-hidden bg-[#050505] text-[#F2EFE9]"
+        style={{ minHeight: Math.round(H * (m ? 1 : 0.96)) }}
+      >
+        <div
+          className={m ? 'pb-28 pl-5 pr-6 pt-16' : 'pb-32'}
+          style={m ? undefined : { paddingLeft: '5.5cqw', paddingRight: '5.5cqw', paddingTop: Math.round(H * 0.15) }}
+        >
+          <p className={`${mono} flex justify-end border-t border-[#F2EFE9]/30 pt-3 text-[#F2EFE9]/85`}>{CARD_3.sub}</p>
+          <h2
+            id="story-method"
+            className={`text-right font-display font-light leading-[0.92] tracking-[-0.055em] ${
+              m ? 'mt-8 text-[12.4cqw]' : 'mt-10 text-[8cqw]'
+            }`}
           >
-            From civic transparency platforms to interactive business applications, I build digital experiences that balance{' '}
-            <span className="studio-signature italic">artistic intention</span> with{' '}
-            <span className="studio-signature italic">practical functionality</span>.
-          </p>
-        </div>
-      </section>
+            <span data-fx-x={m ? '-2,2' : '-3,3'} className="block">
+              {CARD_3.heading[0].slice(0, -1)}
+              <span className="text-[#D43522]">.</span>
+            </span>
+            <span data-fx-x={m ? '2,-2' : '3,-3'} className="block">
+              {CARD_3.heading[1].slice(0, -1)}
+              <span className="text-[#D43522]">.</span>
+            </span>
+          </h2>
 
-      {/* (05) PROVEN IN GOVERNANCE */}
-      <section id="proven-in-governance" className="relative w-full bg-[#070707] text-[#F2EFE9]">
-        <div className={m ? 'pl-5 pr-12 pt-20 pb-24' : 'px-[5.5%] pt-[16vh] pb-[16vh]'}>
-          <p className={`${eyebrow} border-b border-[#F2EFE9]/20 pb-3`}>(05) PROVEN IN GOVERNANCE</p>
-
-          {/* Live government platforms */}
-          <div className={m ? 'mt-12' : 'mt-20 grid grid-cols-12 gap-x-10'}>
-            <div className={m ? '' : 'col-span-5'}>
-              <p className={eyebrow}>SHIPPED IN PUBLIC SERVICE</p>
-              <h2 className={`mt-5 font-display font-light leading-[1.04] tracking-[-0.035em] ${m ? 'text-[clamp(30px,9.4cqw,40px)]' : 'text-[clamp(38px,3.7cqw,64px)]'}`}>
-                Three systems in active government use.
-              </h2>
-              <p className={`mt-5 max-w-[36ch] leading-[1.55] text-[#BDB8B0] ${m ? 'text-[15px]' : 'text-[16px]'}`}>
-                Built in Barangay Batong Malake, Los Baños. One platform is now set for rollout to 13 other barangays this year.
+          <div className={m ? 'mt-12 pl-[15%] pr-6' : 'mt-14 grid grid-cols-12 gap-x-10'}>
+            <div className={m ? '' : 'col-span-5 col-start-7'}>
+              <p
+                className={`font-display font-light tracking-[-0.025em] ${
+                  m ? 'text-[20px] leading-[1.26]' : 'text-[clamp(22px,2.05cqw,34px)] leading-[1.2]'
+                }`}
+              >
+                {CARD_3.lead.before}
+                <span className="studio-signature text-[1.12em] italic tracking-[-0.01em]">{CARD_3.lead.italic}</span>
+                {CARD_3.lead.after}
+              </p>
+              <p className={`mt-7 font-display leading-[1.62] text-[#BDB8B0] ${m ? 'text-[14px]' : 'max-w-[50ch] text-[clamp(14.5px,1.1cqw,17px)]'}`}>
+                {CARD_3.body}
               </p>
             </div>
-            <ul className={`border-t border-[#F2EFE9]/20 ${m ? 'mt-10' : 'col-span-7'}`}>
-              {PLATFORMS.map((item) => (
-                <li
-                  key={item.title}
-                  className="border-b border-[#F2EFE9]/20 py-7 md:grid md:grid-cols-[minmax(0,15.5rem)_minmax(0,1fr)] md:gap-x-8 md:py-9"
+          </div>
+        </div>
+      </section>
+
+      {/* ============ CARD 4: PRACTICE. Cream ledger, headline decodes ============ */}
+      <section data-fx-scene aria-labelledby="story-practice" className="relative w-full overflow-hidden bg-[#F2EFE9] text-[#0B0B0B]">
+        <div
+          className={m ? 'pb-20 pl-5 pr-12 pt-16' : 'pb-[15vh]'}
+          style={m ? undefined : { paddingLeft: '5.5cqw', paddingRight: '5.5cqw', paddingTop: Math.round(H * 0.14) }}
+        >
+          <div className={m ? '' : 'grid grid-cols-12 gap-x-10'}>
+            <div className={m ? '' : 'col-span-5'}>
+              <p className={`${mono} border-t border-[#0B0B0B] pt-3 text-[#0B0B0B]/80`}>{CARD_4.sub}</p>
+              <ScrambleTitle
+                id="story-practice"
+                text={CARD_4.heading}
+                reducedMotion={reduced}
+                className={`font-display font-bold leading-[0.93] tracking-[-0.04em] ${
+                  m ? 'mt-7 text-[10.1cqw]' : 'mt-9 text-[4.7cqw]'
+                }`}
+              />
+            </div>
+
+            <div className={m ? 'mt-12' : 'col-span-7'}>
+              <dl className="border-t border-[#0B0B0B]">
+                {CARD_4.rows.map(([label, detail]) => (
+                  <div
+                    key={label}
+                    className="border-b border-[#0B0B0B]/20 py-6 md:grid md:grid-cols-[minmax(0,13rem)_minmax(0,1fr)] md:gap-x-8 md:py-7"
+                  >
+                    <dt className="font-display text-[17px] font-semibold leading-[1.3] tracking-[-0.01em] text-[#0B0B0B]">{label}</dt>
+                    <dd className="mt-2 max-w-[52ch] text-[14.5px] leading-[1.62] text-[#0B0B0B]/65 md:mt-0">{detail}</dd>
+                  </div>
+                ))}
+              </dl>
+              <div className={`border-t border-[#0B0B0B] pt-8 ${m ? 'mt-10' : 'mt-12'}`}>
+                <p
+                  className={`font-display font-light tracking-[-0.015em] text-[#0B0B0B] ${
+                    m ? 'text-[19px] leading-[1.36]' : 'max-w-[46ch] text-[clamp(18px,1.6cqw,26px)] leading-[1.36]'
+                  }`}
                 >
-                  <div>
-                    <h3 className="font-display text-[26px] font-light leading-[1.1] tracking-[-0.03em] md:text-[30px]">{item.title}</h3>
-                    <p className="mt-3 flex items-start gap-2 font-mono-index text-[10.5px] leading-[1.5] tracking-[0.1em] text-[#F2EFE9]/75">
+                  {CARD_4.closing}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ============ SECTION 05: PROVEN IN GOVERNANCE ============ */}
+      <section aria-labelledby="story-governance" className="relative w-full bg-[#070707] text-[#F2EFE9]">
+        <div
+          className={`relative ${m ? 'pb-20 pl-5 pr-12 pt-20' : 'pb-[12vh]'}`}
+          style={m ? undefined : { paddingLeft: '5.5cqw', paddingRight: '5.5cqw', paddingTop: Math.round(H * 0.16) }}
+        >
+          <h2
+            id="story-governance"
+            data-fit
+            data-fit-max-cqw={m ? 13.4 : 8}
+            data-fit-right={0}
+            className={`w-fit whitespace-nowrap font-display font-light leading-[0.92] tracking-[-0.055em] ${m ? 'text-[12cqw]' : 'text-[7.6cqw]'}`}
+          >
+            <span className={m ? 'block' : ''}>PROVEN IN</span>
+            {m ? null : ' '}
+            <span className={m ? 'block' : ''}>GOVERNANCE</span>
+          </h2>
+          <p
+            className={`font-display text-[#D6D1C8] ${
+              m ? 'mt-7 max-w-[34ch] text-[16px] leading-[1.5]' : 'ml-[41.7%] mt-10 max-w-[44ch] text-[clamp(17px,1.5cqw,23px)] leading-[1.45]'
+            }`}
+          >
+            {GOVERNANCE.sub}
+          </p>
+
+          <figure className="mt-14 border-t border-[#F2EFE9]/25 pt-8 md:mt-20 md:pt-10">
+            <DiagramA isMobile={m} reducedMotion={reduced} />
+          </figure>
+
+          <ul className="mt-14 md:mt-20">
+            {GOVERNANCE.platforms.map((item, i) => {
+              const layout = [
+                ['md:col-span-5', 'md:col-span-6 md:col-start-7'],
+                ['md:col-span-4 md:col-start-3', 'md:col-span-5 md:col-start-8'],
+                ['md:col-span-5', 'md:col-span-4 md:col-start-9'],
+              ][i];
+              return (
+                <li key={item.title} className="border-t border-[#F2EFE9]/25 py-8 md:grid md:grid-cols-12 md:gap-x-8 md:py-11">
+                  <div className={layout[0]}>
+                    <p className="font-display text-[26px] font-light leading-[1.1] tracking-[-0.03em] md:text-[clamp(28px,2.5cqw,42px)]">{item.title}</p>
+                    <p className="mt-3 flex items-start gap-2 font-mono-index text-[10.5px] leading-[1.5] tracking-[0.1em] text-[#F2EFE9]/80">
                       <span aria-hidden="true" className="mt-[5px] inline-block h-[5px] w-[5px] shrink-0 bg-[#D43522]" />
                       {item.tag}
                     </p>
                   </div>
-                  <p className="mt-4 max-w-[52ch] text-[14.5px] leading-[1.62] text-[#D6D1C8] md:mt-0">{item.copy}</p>
+                  <p className={`mt-5 text-[14.5px] leading-[1.62] text-[#D6D1C8] md:mt-1 ${layout[1]}`}>{item.copy}</p>
                 </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Public record */}
-          <div className={m ? 'mt-24' : 'mt-32 grid grid-cols-12 gap-x-10'}>
-            <div className={m ? '' : 'col-span-5'}>
-              <p className={eyebrow}>PUBLIC RECORD</p>
-              <p className={`mt-5 max-w-[26ch] font-display font-light leading-[1.22] tracking-[-0.02em] ${m ? 'text-[22px]' : 'text-[clamp(24px,2.1cqw,34px)]'}`}>
-                Multi-awarded local government official recognized in Los Baños, Laguna, and at the national level.
-              </p>
-            </div>
-            <dl className={`border-t border-[#F2EFE9]/20 ${m ? 'mt-10' : 'col-span-7'}`}>
-              {RECORD.map(([label, copy]) => (
-                <div
-                  key={label}
-                  className="border-b border-[#F2EFE9]/20 py-6 md:grid md:grid-cols-[minmax(0,15.5rem)_minmax(0,1fr)] md:gap-x-8 md:py-7"
-                >
-                  <dt className="font-display text-[17px] leading-[1.3] text-[#F2EFE9]">{label}</dt>
-                  <dd className="mt-2 max-w-[52ch] text-[14.5px] leading-[1.62] text-[#D6D1C8] md:mt-0">{copy}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
+              );
+            })}
+          </ul>
         </div>
       </section>
 
-      {/* (06) CONVERGENCE: closing campaign frame. Flow layout, so nothing can collide. */}
-      <section
-        data-fx-scene
-        className="relative isolate flex w-full flex-col overflow-hidden"
-        style={{ minHeight: H, backgroundColor: '#5E0102' }}
-      >
-        <div className={`absolute z-0 ${m ? 'inset-x-0 bottom-0 h-[62%] band-fade' : 'inset-0'}`} data-fx-scale="1.1,1" data-fx-range="0,0.55">
-          <img src={p1.src} alt={p1.alt} className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: m ? '74% 0%' : '70% 34%' }} />
-        </div>
-        {/* the figure, cut from the same photograph, sits above "Templates are everywhere." so the type passes behind him */}
-        <div className={`pointer-events-none absolute z-[2] ${m ? 'inset-x-0 bottom-0 h-[62%] band-fade' : 'inset-0'}`} data-fx-scale="1.1,1" data-fx-range="0,0.55">
-          <img src={P1_CUTOUT} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: m ? '74% 0%' : '70% 34%' }} />
-        </div>
-
+      {/* ============ PUBLIC RECORD ============ */}
+      <section aria-labelledby="story-record" className="relative w-full bg-[#070707] text-[#F2EFE9]">
         <div
-          className={`relative flex flex-1 flex-col ${
-            m ? 'gap-6 pb-[112px] pl-5 pr-12 pt-[7%]' : 'gap-10 pb-[112px] pl-[5.5%] pr-[5.5%] pt-[9vh]'
-          }`}
+          className={m ? 'border-t border-[#F2EFE9]/25 pb-24 pl-5 pr-12 pt-16' : 'pb-[12vh]'}
+          style={m ? undefined : { paddingLeft: '5.5cqw', paddingRight: '5.5cqw' }}
         >
-          <div className="relative z-[3] flex max-w-[36rem] flex-col gap-4">
-            <p className="font-mono-index text-[11px] tracking-[0.14em] text-[#F2EFE9]">(06) CONVERGENCE</p>
-            <p className={`font-display font-light leading-[1.2] text-[#F2EFE9] ${m ? 'text-[20px]' : 'text-[clamp(18px,1.8cqw,28px)]'}`}>
-              G. STUDIO is where editorial clarity and working software meet.
+          <div className={m ? '' : 'grid grid-cols-12 gap-x-10 border-t border-[#F2EFE9]/25 pt-[9vh]'}>
+            <div className={m ? '' : 'col-span-7'}>
+              <h2
+                id="story-record"
+                className={`font-display font-light leading-[0.94] tracking-[-0.05em] ${m ? 'text-[13cqw]' : 'text-[5.6cqw]'}`}
+              >
+                {GOVERNANCE.record.heading}
+              </h2>
+            </div>
+            <p
+              className={`font-display text-[#D6D1C8] ${
+                m ? 'mt-6 max-w-[32ch] text-[16px] leading-[1.5]' : 'col-span-4 col-start-9 self-end text-[clamp(16px,1.35cqw,21px)] leading-[1.45]'
+              }`}
+            >
+              {GOVERNANCE.record.sub}
             </p>
           </div>
 
-          <p
-            aria-hidden="true"
-            data-fit
-            data-fit-max-cqw={m ? 15 : 8.6}
-            data-fit-right={m ? 52 : 40}
-            className={`pointer-events-none relative z-[1] w-fit whitespace-nowrap font-display font-light leading-[0.9] tracking-[-0.05em] text-[#F2EFE9] ${m ? 'text-[14cqw]' : 'text-[8.6cqw]'}`}
+          <figure className="mt-12 md:mt-16">
+            <DiagramB isMobile={m} reducedMotion={reduced} />
+          </figure>
+
+          <dl className="mt-14 border-t border-[#F2EFE9]/25 md:mt-20">
+            {GOVERNANCE.record.rows.map(([label, detail]) => (
+              <div
+                key={label}
+                className="border-b border-[#F2EFE9]/20 py-6 md:grid md:grid-cols-[minmax(0,25rem)_minmax(0,1fr)] md:gap-x-10 md:py-8"
+              >
+                <dt className="font-display text-[17px] leading-[1.3] text-[#F2EFE9] md:text-[19px]">{label}</dt>
+                <dd className="mt-2 max-w-[56ch] text-[14.5px] leading-[1.62] text-[#BDB8B0] md:mt-0">{detail}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+
+      {/* ============ CLOSING CARD: LET'S BUILD ============ */}
+      <section
+        aria-labelledby="story-closing"
+        className="relative w-full overflow-hidden bg-[#F2EFE9] text-[#0B0B0B]"
+        style={{ minHeight: H }}
+      >
+        <div
+          className="relative flex flex-col"
+          style={{
+            minHeight: H,
+            paddingLeft: m ? '1.25rem' : '5.5cqw',
+            paddingRight: m ? '3rem' : '5.5cqw',
+            paddingTop: m ? 64 : Math.round(H * 0.13),
+            paddingBottom: 148,
+          }}
+        >
+          <p className={`${mono} border-t border-[#0B0B0B] pt-3 text-[#0B0B0B]/80`}>{CLOSING.sub}</p>
+          <h2
+            id="story-closing"
+            data-fit={m ? undefined : ''}
+            data-fit-max-cqw={9.2}
+            data-fit-right={0}
+            className={`font-display font-light leading-[0.94] tracking-[-0.055em] ${
+              m ? 'mt-8 text-[14cqw]' : 'mt-[6vh] w-fit whitespace-nowrap text-[8.6cqw]'
+            }`}
           >
-            Templates are
-            <br />
-            everywhere.
-          </p>
+            <span className="block">{CLOSING.lines[0]}</span>
+            <span className={`studio-signature block italic leading-[1] tracking-[-0.01em] ${m ? 'text-[1.12em]' : 'text-[1.2em]'}`}>
+              {CLOSING.lines[1]}
+              <span className="text-[#D43522]">.</span>
+            </span>
+          </h2>
 
-          <div className="min-h-0 flex-1" />
+          <div className="min-h-[40px] flex-1" />
 
-          <p
-            aria-hidden="true"
-            data-fit
-            data-fit-max-cqw={m ? 24 : 15}
-            data-fit-right={m ? 52 : 40}
-            className={`pointer-events-none relative z-[3] w-fit whitespace-nowrap studio-signature italic leading-[0.82] tracking-[-0.03em] text-[#F2EFE9] ${m ? 'text-[22cqw]' : 'text-[15cqw]'}`}
-          >
-            Taste isn’t.
-          </p>
-          <span className="sr-only">Templates are everywhere. Taste isn’t.</span>
-
-          <div ref={ctaRef} className="relative z-[3] flex flex-wrap items-center gap-3">
-            <button type="button" onClick={onClose} className={storyBtn}>
-              ← Back to works
-            </button>
-            <button type="button" onClick={onReplay} className={storyBtn}>
-              Replay film
-            </button>
+          <div className={m ? '' : 'grid grid-cols-12 gap-x-10'}>
+            <div className={m ? '' : 'col-span-5 col-start-8'}>
+              <p className={`font-display leading-[1.5] text-[#0B0B0B]/80 ${m ? 'max-w-[34ch] text-[16px]' : 'max-w-[44ch] text-[clamp(16px,1.3cqw,20px)]'}`}>
+                {CLOSING.body}
+              </p>
+              <div className="mt-9 flex flex-col items-start gap-5">
+                <button
+                  type="button"
+                  onClick={onStart}
+                  className={`inline-flex min-h-[56px] cursor-pointer items-center bg-[#D43522] px-8 text-[15px] font-medium text-[#FBF8F2] transition-colors duration-500 ${EASE} hover:bg-[#0B0B0B] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0B0B0B]`}
+                >
+                  {CLOSING.primary}
+                </button>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className={`min-h-[44px] cursor-pointer border-b border-[#0B0B0B]/40 text-[14px] text-[#0B0B0B] transition-colors duration-500 ${EASE} hover:border-[#D43522] hover:text-[#D43522] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0B0B0B]`}
+                >
+                  {CLOSING.secondary}
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </section>
-      <div className={`bg-[#070707] pb-24 pt-6 font-mono-index text-[10.5px] uppercase leading-[1.6] tracking-[0.1em] text-[#F2EFE9]/70 ${m ? 'pl-5 pr-12' : 'px-[5.5%]'}`}>
-        <span className="whitespace-nowrap">{FOUNDER.name}</span> · <span className="whitespace-nowrap">{FOUNDER.title}</span> ·{' '}
-        <span className="whitespace-nowrap">{FOUNDER.location}</span>
-      </div>
     </>
   );
 };
-
-const storyBtn =
-  'min-h-[48px] border border-[#F2EFE9]/45 bg-[#070707]/35 px-4 text-[13px] text-[#F2EFE9] transition-colors duration-500 hover:bg-[#070707]/75 focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#F2EFE9] cursor-pointer';

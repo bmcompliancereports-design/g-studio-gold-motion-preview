@@ -542,11 +542,12 @@ export const AwakeningStage: React.FC<AwakeningStageProps> = ({
           isMobile={isMobile}
           reducedMotion={reducedMotion}
           onClose={handleCloseFounder}
-          onContinue={() => {
+          onStartProject={() => {
+            // the overlay has closed: take the visitor to the studio's inquiry section
             window.requestAnimationFrame(() => {
               const host = scrollHostRef.current;
-              const el = document.getElementById('do-the-maths');
-              if (host && el) host.scrollTo({ top: el.offsetTop, behavior: 'auto' });
+              const el = document.getElementById('launch-a-project');
+              if (host && el) host.scrollTo({ top: el.offsetTop, behavior: reducedMotion ? 'auto' : 'smooth' });
             });
           }}
         />

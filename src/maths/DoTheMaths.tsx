@@ -272,13 +272,10 @@ export const DoTheMaths: React.FC<DoTheMathsProps> = ({ isMobile, reducedMotion,
     >
       <div className={isMobile ? 'pl-5 pr-12 pt-20 pb-8' : 'px-[5.5%] pt-[16vh] pb-[10vh]'}>
         {/* ------------------------- Intro ------------------------- */}
-        <div className="border-b border-[#F2EFE9]/14 pb-3">
-          <p className={`${lbl} leading-[1.6]`}>(07) DO THE MATHS · ILLUSTRATIVE DECISION TOOL</p>
-        </div>
         <h2
           id="dtm-title"
           data-fx-x="1,-1"
-          className={`-ml-[0.035em] mt-4 whitespace-nowrap font-display font-light leading-[0.82] tracking-[-0.055em] ${
+          className={`-ml-[0.035em] whitespace-nowrap font-display font-light leading-[0.82] tracking-[-0.055em] ${
             isMobile ? 'text-[21.5cqw]' : 'text-[11.6cqw]'
           }`}
         >
