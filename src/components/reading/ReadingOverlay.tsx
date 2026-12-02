@@ -5,6 +5,7 @@ import { EASE_OUT } from '../../motion/editorial';
 import { ContentEntry } from '../../content/types';
 import { entryNumber, formatDate, pickTemplate, readingTime } from '../../content/engine';
 import { buildShareCard, excerptOf } from './shareCard';
+import { ExhibitPhoto } from './ExhibitPhoto';
 
 const PHOTO_KEY = 'g-studio-photo-v1';
 const loadOverrides = (): Record<string, string> => {
@@ -199,21 +200,31 @@ export const ReadingOverlay: React.FC<ReadingOverlayProps> = ({
     </div>
   );
 
-  const figure = (aspect: string, full?: boolean) =>
+  /**
+   * The exhibit mounting — the photo presented like a gallery print:
+   * a matte-board frame with the wall label (title · photographer · licence)
+   * beneath. Local overrides (LAGAY NG LARAWAN) mount inside the same matte
+   * so a swapped photo still reads as part of the show.
+   */
+  const exhibit = (opts?: { maxWidth?: string; tall?: boolean }) =>
     photoSrc ? (
-      <figure data-fade className={full ? 'w-full' : undefined}>
-        <div className={`overflow-hidden ${aspect}`}>
-          <img
-            src={photoSrc}
-            alt={entry.photoAlt ?? entry.title}
-            loading="lazy"
-            className="h-full w-full object-cover"
-          />
-        </div>
-        {entry.photoCaption && (
-          <figcaption className={`mt-3 ${MONO} text-[#6E6A63]`}>{entry.photoCaption}</figcaption>
-        )}
-      </figure>
+      <div
+        data-fade
+        className={opts?.maxWidth ? `mx-auto w-full ${opts.maxWidth}` : 'w-full'}
+      >
+        <ExhibitPhoto
+          src={photoSrc}
+          alt={entry.photoAlt ?? entry.title}
+          workTitle={entry.title}
+          caption={
+            overrides[entry.id]
+              ? 'Sariling larawan ang nakamont · I-highlight ang “BALIKIN” sa itaas para mabalik ang orihinal.'
+              : entry.photoCaption
+          }
+          fit={overrides[entry.id] ? 'cover' : 'fit'}
+          className={opts?.tall ? 'max-w-[560px]' : ''}
+        />
+      </div>
     ) : null;
 
   const bodyBlock = (
@@ -250,6 +261,11 @@ export const ReadingOverlay: React.FC<ReadingOverlayProps> = ({
           <div className="absolute inset-x-0 bottom-0 px-[6%] pb-12 md:px-[5.5%] md:pb-16">
             {titleBlock(true)}
           </div>
+          {photoSrc && (
+            <span className="absolute right-[5%] top-24 hidden font-mono text-[9px] uppercase tracking-[0.2em] text-white/60 md:block">
+              {entry.photoCaption ?? ''}
+            </span>
+          )}
         </div>
         <div className="mx-auto w-full max-w-[68ch] px-[6%] py-16 md:py-20">{bodyBlock}</div>
       </>
@@ -258,7 +274,7 @@ export const ReadingOverlay: React.FC<ReadingOverlayProps> = ({
     layout = (
       <div className="mx-auto grid w-full max-w-[1360px] grid-cols-1 gap-10 px-[6%] pt-12 pb-16 md:grid-cols-12 md:gap-12 md:px-[5.5%] md:pt-[9vh] md:pb-24">
         <div className="md:col-span-5">
-          <div className="md:sticky md:top-[9vh]">{figure('aspect-[3/4]')}</div>
+          <div className="md:sticky md:top-[9vh]">{exhibit({ maxWidth: 'max-w-[420px]', tall: true })}</div>
         </div>
         <div className="md:col-span-6 md:col-start-7">
           {titleBlock()}
@@ -270,6 +286,7 @@ export const ReadingOverlay: React.FC<ReadingOverlayProps> = ({
     layout = (
       <div className="mx-auto w-full max-w-[64ch] px-[6%] pt-12 pb-16 md:pt-[11vh] md:pb-24">
         {titleBlock()}
+        {photoSrc && <div className="mt-12">{exhibit()}</div>}
         <div className="mt-10">{bodyBlock}</div>
       </div>
     );
@@ -279,7 +296,7 @@ export const ReadingOverlay: React.FC<ReadingOverlayProps> = ({
         <div className="mx-auto w-full max-w-[1360px] px-[6%] pt-12 md:px-[5.5%] md:pt-[9vh]">
           {titleBlock()}
         </div>
-        <div className="mt-12 w-full">{figure('aspect-[21/9]', true)}</div>
+        <div className="mt-12 w-full px-[6%] md:px-[5.5%]">{exhibit({ maxWidth: 'max-w-[1080px]' })}</div>
         <div className="mx-auto w-full max-w-[72ch] px-[6%] py-14 md:py-20">{bodyBlock}</div>
       </>
     );
@@ -288,7 +305,7 @@ export const ReadingOverlay: React.FC<ReadingOverlayProps> = ({
     layout = (
       <div className="mx-auto w-full max-w-[1360px] px-[6%] pt-12 pb-16 md:px-[5.5%] md:pt-[9vh] md:pb-24">
         {titleBlock()}
-        <div className="mt-12">{figure('aspect-[16/9]')}</div>
+        <div className="mt-12">{exhibit({ maxWidth: 'max-w-[860px]' })}</div>
         <div className="mx-auto mt-14 max-w-[68ch]">{bodyBlock}</div>
       </div>
     );

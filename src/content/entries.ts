@@ -5,8 +5,8 @@ import photoStreetlight from '../assets/images/doc_streetlight.jpg';
 import photoSlow from '../assets/images/doc_slow.jpg';
 import photoQueue from '../assets/images/doc_queue.jpg';
 import photoAlone from '../assets/images/doc_alone.jpg';
-import photoLeftBehind from '../assets/images/doc_leftbehind.jpg';
-import photoGate from '../assets/images/doc_gate.jpg';
+import photoLeftBehind from '../assets/images/exhibit_bagay.jpg';
+import photoGate from '../assets/images/exhibit_mabait.jpg';
 import photoRedWall from '../assets/images/doc_redwall.jpg';
 import proof from '../assets/images/doc_proof.jpg';
 import photoDesk from '../assets/images/doc_desk.jpg';
@@ -25,7 +25,7 @@ export const ARTICLES: ContentEntry[] = [
     date: '2026-12-02',
     photo: photoLeftBehind,
     photoAlt: 'Old family photographs, letters and reading glasses on a wooden table in afternoon light',
-    photoCaption: 'Larawan: National Library of Ireland · Public Domain',
+    photoCaption: 'Vintage letter scale · Ethnr · Openverse / Wikimedia Commons · Public Domain · 2013',
     body: [
       'May mga lumang numero pa rin ako ng mga taong hindi ko na pwedeng tawagan. Hindi naman sila patay, hindi rin kami magkaaway. Nagkaubusan lang talaga ng dahilan para mag-usap, hanggang sa nakakahiya nang mangamusta nang hindi ka naiilang.',
       'Gano\'n yata talaga mawala ang karamihan ng bagay. Hindi biglaan, hindi maingay. Isang araw, mapapansin mo na hindi mo na kailangang magmadaling umuwi dahil maaga, kasi hindi ka na pinapagalitan. Ang nanay mo, mas madalas nang nakasalamin kahit hindi nagbabasa. Ang tatay mo, mas matagal nang nakaupo sa labas habang nagkakape sa umaga. Hindi mo alam kung kailan nagsimula. Basta isang araw, ang tahimik na pala.',
@@ -42,7 +42,7 @@ export const ARTICLES: ContentEntry[] = [
     date: '2026-12-02',
     photo: photoGate,
     photoAlt: 'A neighbor smiling behind a rusty gate in an eskinita at golden hour',
-    photoCaption: 'Larawan: DFID UK Government · CC BY 2.0',
+    photoCaption: 'Portrait of a writer · Neil Moralee · Openverse / Flickr · CC BY-NC-ND 2.0 · 2015',
     body: [
       'Tuwing may nahuhuling kriminal sa balita, halos siguradong may isang kapitbahay na haharap sa camera at magsasabing, "Nagulat nga po kami, kasi mabait naman \'yan." Tapos ang batayan niya: tahimik lang daw, at laging nakangiti pag nakakasalubong sa eskinita.',
       'Ang baba pala ng passing grade ng kabaitan dito. Basta hindi ka sinisigawan at nagpapaabot ng ulam pag may handaan, pasado na. Kaya kahit yung kamag-anak na puro sakit ng ulo ang dala, pagpasensyahan na lang daw, dahil mabait naman pag hindi lasing. Yung katrabahong walang ambag kundi tsismis at dahilan, hindi masibak, kasi mabait naman daw kasama sa kainan. Pagdating sa eleksyon, gano\'n pa rin ang kalakaran: kahit walang alam o matagal nang may bahid ang pangalan, iboboto pa rin, kasi palangiti naman at madaling kamayan.',
