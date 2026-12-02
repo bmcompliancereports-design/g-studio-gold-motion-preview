@@ -34,6 +34,9 @@ export default defineConfig(() => {
       },
     },
     server: {
+      // NOTE (agent sandbox preview): allow the Arena preview proxy host.
+      // Remove this block before pushing to the repo.
+      allowedHosts: ['.e2b.app'],
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modify—file watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',

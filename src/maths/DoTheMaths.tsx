@@ -247,12 +247,6 @@ export const DoTheMaths: React.FC<DoTheMathsProps> = ({ isMobile, reducedMotion,
   const reset = () => setState(fresh());
 
   const m = (v: number) => money(v, currency, true);
-  const segs = [
-    { label: 'Manual admin', value: r.yearlyManual, cls: 'bg-[#F2EFE9]' },
-    { label: 'Platform fees', value: r.yearlySoftware, cls: 'bg-[#8E8981]' },
-    { label: 'Missed opportunities (profit)', value: r.yearlyMissedProfit, cls: 'bg-[#D43522]' },
-  ];
-  const cmpMax = Math.max(inputs.buildCost, Math.max(0, r.netSavings), 1);
 
   const takeaway =
     r.paybackMonths === null
@@ -291,17 +285,16 @@ export const DoTheMaths: React.FC<DoTheMathsProps> = ({ isMobile, reducedMotion,
             </>
           )}
         </h2>
-        <div className={`mt-8 grid gap-6 ${isMobile ? '' : 'grid-cols-12'}`}>
+        <div className="mt-8 max-w-[62ch]">
           <p
-            className={`font-display font-light leading-[1.22] tracking-[-0.02em] ${
-              isMobile ? 'text-[22px]' : 'col-span-6 col-start-1 text-[clamp(22px,2.2cqw,34px)]'
+            className={`font-display font-light leading-[1.3] tracking-[-0.015em] ${
+              isMobile ? 'text-[21px]' : 'text-[clamp(22px,2.2cqw,32px)]'
             }`}
           >
             Good design earns its keep. It cuts friction, saves hours, and justifies its cost.
           </p>
-          <p className={`text-[13.5px] leading-[1.6] text-[#BDB8B0] ${isMobile ? '' : 'col-span-4 col-start-9 self-end'}`}>
-            Adjust the numbers to match your business. Every figure below responds to your inputs and editable assumptions.
-            Use it to test the decision, not as a forecast or guarantee.
+          <p className="mt-4 text-[13px] leading-[1.6] text-[#8E8981]">
+            Adjust the numbers to match your business. Use it to test the decision, not as a forecast.
           </p>
         </div>
 
@@ -325,7 +318,7 @@ export const DoTheMaths: React.FC<DoTheMathsProps> = ({ isMobile, reducedMotion,
               ))}
             </div>
           </div>
-          <div className={`mt-3 grid gap-px bg-[#F2EFE9]/14 border border-[#F2EFE9]/14 ${isMobile ? 'grid-cols-2' : 'grid-cols-6'}`}>
+          <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1">
             {PRESETS.map((p) => {
               const on = presetId === p.id;
               return (
@@ -334,8 +327,10 @@ export const DoTheMaths: React.FC<DoTheMathsProps> = ({ isMobile, reducedMotion,
                   type="button"
                   aria-pressed={on}
                   onClick={() => applyPreset(p.id)}
-                  className={`min-h-[64px] px-3 py-3 text-left text-[13px] leading-[1.25] transition-colors duration-500 ${
-                    on ? 'bg-[#B52919] text-[#F2EFE9]' : 'bg-[#0B0B0B] text-[#F2EFE9] hover:bg-[#161616]'
+                  className={`min-h-[44px] text-left text-[14px] leading-[1.3] transition-colors duration-500 ${
+                    on
+                      ? 'text-[#F2EFE9] underline decoration-[#D43522] decoration-2 underline-offset-8'
+                      : 'text-[#8E8981] hover:text-[#F2EFE9]'
                   }`}
                 >
                   {p.label}
@@ -405,77 +400,30 @@ export const DoTheMaths: React.FC<DoTheMathsProps> = ({ isMobile, reducedMotion,
           {/* Results */}
           <div className={isMobile ? '' : 'col-span-5 col-start-8'}>
             <div className={isMobile ? '' : 'sticky top-6'} aria-live="polite" aria-atomic="false">
-              <div className="border border-[#F2EFE9]/18 p-5 md:p-6">
+              <div className="border-t border-[#F2EFE9]/25 pt-5">
                 <p className={lbl}>Total annual inefficiency</p>
                 <p className="mt-2 font-display font-light leading-[0.9] tracking-[-0.04em] text-[clamp(44px,5cqw,84px)] tabular-nums">
                   {m(total)}
                 </p>
-                <div className="mt-5 flex h-3 w-full overflow-hidden bg-[#F2EFE9]/8" aria-hidden="true">
-                  {segs.map((s) => (
-                    <div
-                      key={s.label}
-                      className={`${s.cls} h-full transition-[width] duration-700`}
-                      style={{ width: `${r.totalAnnual > 0 ? (s.value / r.totalAnnual) * 100 : 0}%` }}
-                    />
-                  ))}
-                </div>
-                <dl className="mt-4 space-y-2 text-[13px]">
+                <dl className="mt-6 text-[13px]">
                   {[
-                    ['Manual admin / month', m(monthlyManual), 'bg-[#F2EFE9]'],
-                    ['Manual admin / year', m(yearlyManual), 'bg-[#F2EFE9]'],
-                    ['Platform fees / year', m(yearlySoftware), 'bg-[#8E8981]'],
-                    ['Missed opportunities / year (profit)', m(missed), 'bg-[#D43522]'],
-                  ].map(([k, v, dot]) => (
-                    <div key={k} className="flex items-baseline justify-between gap-4 border-t border-[#F2EFE9]/10 pt-2">
-                      <dt className="flex items-center gap-2 text-[#D8D3CB]">
-                        <span aria-hidden="true" className={`inline-block h-2 w-2 ${dot}`} />
-                        {k}
-                      </dt>
+                    ['Manual admin / month', m(monthlyManual)],
+                    ['Manual admin / year', m(yearlyManual)],
+                    ['Platform fees / year', m(yearlySoftware)],
+                    ['Missed opportunities / year', m(missed)],
+                    ['Projected net savings / yr', m(savings)],
+                    ['Rough payback', r.paybackMonths === null ? 'No payback' : payback(paybackShown)],
+                    ['Net position after 3 years', m(threeYear)],
+                  ].map(([k, v]) => (
+                    <div key={k} className="flex items-baseline justify-between gap-4 border-t border-[#F2EFE9]/10 py-2.5">
+                      <dt className="text-[#8E8981]">{k}</dt>
                       <dd className="font-mono-index tabular-nums text-[#F2EFE9]">{v}</dd>
                     </div>
                   ))}
                 </dl>
-              </div>
-
-              <div className="mt-px grid grid-cols-2 border border-t-0 border-[#F2EFE9]/18">
-                <div className="border-r border-[#F2EFE9]/18 p-5">
-                  <p className={lbl}>Projected net savings / yr</p>
-                  <p className={`mt-2 font-display font-light leading-none tracking-[-0.03em] text-[clamp(26px,2.5cqw,40px)] tabular-nums ${r.netSavings > 0 ? 'text-[#F2EFE9]' : 'text-[#FF8A7A]'}`}>
-                    {m(savings)}
-                  </p>
-                  <p className="mt-1 text-[11.5px] text-[#A8A39B]">after {m(r.yearlyRunning)}/yr running cost</p>
-                </div>
-                <div className="p-5">
-                  <p className={lbl}>Rough payback</p>
-                  <p className="mt-2 font-display font-light leading-none tracking-[-0.03em] text-[clamp(26px,2.5cqw,40px)] tabular-nums">
-                    {r.paybackMonths === null ? 'No payback' : payback(paybackShown)}
-                  </p>
-                  <p className="mt-1 text-[11.5px] text-[#A8A39B]">on a {m(inputs.buildCost)} build</p>
-                </div>
-              </div>
-
-              <div className="border border-t-0 border-[#F2EFE9]/18 p-5">
-                <p className={lbl}>One-time build vs. a year of savings</p>
-                {[
-                  ['One-time build', inputs.buildCost, 'bg-[#F2EFE9]'],
-                  ['Net savings, year one', Math.max(0, r.netSavings), 'bg-[#D43522]'],
-                ].map(([k, v, cls]) => (
-                  <div key={k as string} className="mt-3">
-                    <div className="flex items-baseline justify-between text-[12.5px] text-[#D8D3CB]">
-                      <span>{k}</span>
-                      <span className="font-mono-index tabular-nums">{m(v as number)}</span>
-                    </div>
-                    <div className="mt-1 h-2 w-full bg-[#F2EFE9]/8" aria-hidden="true">
-                      <div className={`${cls} h-full transition-[width] duration-700`} style={{ width: `${((v as number) / cmpMax) * 100}%` }} />
-                    </div>
-                  </div>
-                ))}
-                <div className="mt-4 flex items-baseline justify-between border-t border-[#F2EFE9]/10 pt-3 text-[13px]">
-                  <span className="text-[#D8D3CB]">Net position after 3 years</span>
-                  <span className={`font-mono-index tabular-nums ${r.threeYearNet >= 0 ? 'text-[#F2EFE9]' : 'text-[#FF8A7A]'}`}>
-                    {m(threeYear)}
-                  </span>
-                </div>
+                <p className="mt-4 text-[11.5px] leading-[1.6] text-[#8E8981]">
+                  Savings are after running costs. Missed opportunities count as profit, not revenue.
+                </p>
               </div>
             </div>
           </div>
@@ -504,10 +452,8 @@ export const DoTheMaths: React.FC<DoTheMathsProps> = ({ isMobile, reducedMotion,
             </button>
           </div>
         </div>
-        <p className="mt-10 max-w-[70ch] text-[11.5px] leading-[1.6] text-[#8E8981]">
-          Illustrative only. Figures are estimates produced from the values entered above and the stated assumptions.
-          They are not financial advice, a quote, or a promise of results. Example presets are sample scenarios, not
-          data from real clients.
+        <p className="mt-10 max-w-[70ch] text-[11.5px] leading-[1.6] text-[#6E6A63]">
+          Illustrative only — estimates from your inputs, not financial advice or a promise of results.
         </p>
       </div>
 

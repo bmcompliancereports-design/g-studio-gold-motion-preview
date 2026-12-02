@@ -1,12 +1,15 @@
 import { ContentEntry } from './types';
 
-/* Placeholder photographs from the existing asset library — replace freely. */
-import photoDesk from '../assets/images/workstation_desktop_1795773786179.jpg';
-import photoVoid from '../assets/images/exhibition_brutalist_void_1795784834508.jpg';
-import photoSilhouette from '../assets/images/exhibition_avant_silhouette_1795784833797.jpg';
-import photoKinetic from '../assets/images/exhibition_kinetic_glass_1795784836330.jpg';
-import photoMonolith from '../assets/images/exhibition_sculpture_monolith_1795784834971.jpg';
-import photoCharter from '../assets/images/cover_citizens_charter_1795786210060.jpg';
+/* Documentary photographs — candid 35mm social-documentary look. Replace freely. */
+import photoStreetlight from '../assets/images/doc_streetlight.jpg';
+import photoSlow from '../assets/images/doc_slow.jpg';
+import photoQueue from '../assets/images/doc_queue.jpg';
+import photoAlone from '../assets/images/doc_alone.jpg';
+import photoLeftBehind from '../assets/images/doc_leftbehind.jpg';
+import photoGate from '../assets/images/doc_gate.jpg';
+import photoRedWall from '../assets/images/doc_redwall.jpg';
+import proof from '../assets/images/doc_proof.jpg';
+import photoDesk from '../assets/images/doc_desk.jpg';
 
 /* ========================================================================== */
 /* ARTICLES — curated writing. Replace with your own essays.                  */
@@ -15,13 +18,47 @@ import photoCharter from '../assets/images/cover_citizens_charter_1795786210060.
 
 export const ARTICLES: ContentEntry[] = [
   {
+    id: 'mga-bagay-na-naiwan',
+    kind: 'article',
+    title: 'Mga Bagay na Naiwan Kapag Hindi Tayo Nakatingin',
+    deck: "Hindi biglaan, hindi maingay. Gano'n yata talaga mawala ang karamihan ng bagay.",
+    date: '2026-12-02',
+    photo: photoLeftBehind,
+    photoAlt: 'Old family photographs, letters and reading glasses on a wooden table in afternoon light',
+    photoCaption: 'Docu Plate · Ang huling tawag',
+    body: [
+      'May mga lumang numero pa rin ako ng mga taong hindi ko na pwedeng tawagan. Hindi naman sila patay, hindi rin kami magkaaway. Nagkaubusan lang talaga ng dahilan para mag-usap, hanggang sa nakakahiya nang mangamusta nang hindi ka naiilang.',
+      'Gano\'n yata talaga mawala ang karamihan ng bagay. Hindi biglaan, hindi maingay. Isang araw, mapapansin mo na hindi mo na kailangang magmadaling umuwi dahil maaga, kasi hindi ka na pinapagalitan. Ang nanay mo, mas madalas nang nakasalamin kahit hindi nagbabasa. Ang tatay mo, mas matagal nang nakaupo sa labas habang nagkakape sa umaga. Hindi mo alam kung kailan nagsimula. Basta isang araw, ang tahimik na pala.',
+      'Masyado tayong nagtitiwala sa bukas. Kapag tinanong kang kumain ka na, tango lang sabay labas. Ipinagpapaliban natin ang mga kaibigan sa pangakong hindi natutupad, hanggang sa ang "mamaya na" ay maging "hindi na na lang." Palagi nating pinaghihintay ang taong mahal natin sa pag-aakalang hindi sila kailanman mauubusan ng pang-unawa. Ang kaso, hindi naghihintay ang oras hanggang gumaan ang buhay mo.',
+      'Kaya kadalasan, malalaman mong hindi na mauulit ang isang bagay pag matagal nang tapos. Walang nagpapaalala, at wala ring nagbibilang. Isang araw, susubukan mo na lang alalahanin kung ano ang huli n\'yong pinag-usapan o pinagtawanan, at mapapaisip ka na hindi mo na ito maalala.',
+      'Siguro kaya mabigat sa dibdib tingnan ang mga lumang pictures, o nakakaasar kapag hindi na pamilyar ang mga bagong kanta, kasi unti-unti mong naiintindihan: habang hindi tayo nakatingin, marami nang tahimik na umalis nang hindi mo man lang nahatid sa pinto.',
+    ],
+  },
+  {
+    id: 'mabait-naman-yan',
+    kind: 'article',
+    title: "Mabait Naman 'Yan",
+    deck: 'Ang baba pala ng passing grade ng kabaitan dito.',
+    date: '2026-12-02',
+    photo: photoGate,
+    photoAlt: 'A neighbor smiling behind a rusty gate in an eskinita at golden hour',
+    photoCaption: 'Docu Plate · Sa eskinita',
+    body: [
+      'Tuwing may nahuhuling kriminal sa balita, halos siguradong may isang kapitbahay na haharap sa camera at magsasabing, "Nagulat nga po kami, kasi mabait naman \'yan." Tapos ang batayan niya: tahimik lang daw, at laging nakangiti pag nakakasalubong sa eskinita.',
+      'Ang baba pala ng passing grade ng kabaitan dito. Basta hindi ka sinisigawan at nagpapaabot ng ulam pag may handaan, pasado na. Kaya kahit yung kamag-anak na puro sakit ng ulo ang dala, pagpasensyahan na lang daw, dahil mabait naman pag hindi lasing. Yung katrabahong walang ambag kundi tsismis at dahilan, hindi masibak, kasi mabait naman daw kasama sa kainan. Pagdating sa eleksyon, gano\'n pa rin ang kalakaran: kahit walang alam o matagal nang may bahid ang pangalan, iboboto pa rin, kasi palangiti naman at madaling kamayan.',
+      'Nagkakapalitan na yata tayo ng ibig sabihin ng mabait at ng maamo. Ang pader din naman sa kwarto mo, tahimik lang at hindi ka sinasagot nang pabalang, pero hindi mo pinupuri ang ugali n\'yan. Madalas, kaya lang natin nasasabing mabait ang isang tao ay dahil hindi pa tayo ang tinatamaan ng kalokohan niya.',
+      'Kung tutuusin, hindi naman talaga sila mabait. Palusot lang natin yon para hindi tayo magmukhang masama. Nakakahiya kasing pumuna sa harap ng kakilala. Mas madaling tapalan ng mabait naman \'yan kaysa panindigan ang sariling galit.',
+      'Hindi ko sinasabing huwag mong patawarin ang mga taong tinawag mong mabait. Baka sa kanila, ang tahimik na ngiti ay huling natitirang pagsisikap. Ang totoo lang, ang mabait ay hindi katapusan ng paghusga — sa pinakamagandang kahon, simula pa lang ito ng pagkilala. Ang taong dapat mong pahalagahan ay hindi yung hindi ka nasaktan, kundi yung nanatili kahit nasaktan ka niya sa totoo lang. Kaya sa susunod na magkakasalubong tayo sa eskinita, huwag nating itanong kung mabait siya. Itanong natin kung totoo siya. Kasi ang mabait, pwedeng pabilog lang ang ngiti. Ang totoo, hindi umaalis nang tahimik.',
+    ],
+  },
+  {
     id: 'taste-is-a-practice',
     kind: 'article',
     title: 'Taste Is a Practice',
     deck: 'Templates are everywhere. The distance between them is a decision, repeated daily.',
-    photo: photoKinetic,
-    photoAlt: 'Kinetic glass exhibition plate',
-    photoCaption: 'Plate · Kinetic Glass',
+    photo: photoStreetlight,
+    photoAlt: 'A streetlight pooling light on a wet Manila street at night',
+    photoCaption: 'Docu Plate · Ang ilaw sa kalsada',
     body: [
       'Every tool now begins with a template. Every framework ships with a demo, every demo with a screenshot, and every screenshot with a thousand clones behind it. The average is visible from a mile away — and the average is what most sites settle for.',
       'Taste is not a gift you are born with. It is the residue of decisions: what to keep, what to cut, what to refuse even when refusing is expensive. A studio that can explain why something is not there has more taste than one that can only explain why it is.',
@@ -35,9 +72,9 @@ export const ARTICLES: ContentEntry[] = [
     kind: 'article',
     title: 'In Defense of Slow Interfaces',
     deck: 'Speed is a feature. So is the pause that makes it felt.',
-    photo: photoMonolith,
-    photoAlt: 'Sculpture monolith exhibition plate',
-    photoCaption: 'Plate · Sculpture Monolith',
+    photo: photoSlow,
+    photoAlt: 'An elderly couple sharing coffee on a bench at dusk',
+    photoCaption: 'Docu Plate · Kape sa hapon',
     body: [
       'The web optimized away patience. Everything instant, everything fed, everything scrolled past in a breath. And yet the moments people remember are the ones that made them slow down — a title card that takes its time, a room you enter through the right door.',
       'This studio builds entrances before content. A disc you can touch. A room that collapses into a monitor. That is not decoration; it is pacing. Pacing is how an interface tells you that what follows deserves attention.',
@@ -51,9 +88,9 @@ export const ARTICLES: ContentEntry[] = [
     kind: 'article',
     title: 'Ang Mahal ng Libre sa Gobyerno',
     deck: 'Sa papel, libre ang serbisyo. Sa totoong buhay, ikaw ang nagbabayad ng oras mo.',
-    photo: photoCharter,
-    photoAlt: 'Digital Citizen\u2019s Charter project cover',
-    photoCaption: 'Project GABAY · Barangay Batong Malake',
+    photo: photoQueue,
+    photoAlt: 'Filipinos queuing with folders outside a barangay hall in the morning',
+    photoCaption: 'Docu Plate · Ang pila bago pa magbukas',
     body: [
       'Alas-singko ng umaga ka pa lang gumising para pumila sa serbisyong malinaw na nakasulat sa tarpaulin na libre.',
       'Bago pa magbukas ng opisina ng alas-otso, nakagastos ka na ng pamasahe, nagpa-photocopy ng ID sa tindahang sampung piso ang bawat pahina, at nagpaalam nang absent sa trabaho. Kung arawan ang sahod mo, bawas na agad ang kita mo para sa buong araw bago ka pa man makakuha ng numero.',
@@ -76,9 +113,9 @@ export const ARTICLES: ContentEntry[] = [
     kind: 'article',
     title: 'The Myth of Taking the High Road',
     deck: 'Silence can look like dignity — or like an empty room waiting to be filled.',
-    photo: photoVoid,
-    photoAlt: 'Brutalist void — negative space',
-    photoCaption: 'Plate · The Empty Room',
+    photo: photoAlone,
+    photoAlt: 'A lone figure walking away down a narrow alley at dawn',
+    photoCaption: 'Docu Plate · Ang layo ng daan',
     body: [
       'Whenever a conflict turns ugly, someone nearby always offers the same advice. Take the high road. Do not engage. Let your work speak for itself, and the truth will eventually come out.',
       'It is comforting advice because it turns restraint into a strategy. It promises that if you stay calm and refuse to fight back, people will notice your composure, see through the noise, and figure out who was actually at fault.',
@@ -105,9 +142,9 @@ export const JOURNAL: ContentEntry[] = [
     kind: 'journal',
     title: 'A Red Record on the Left Wall',
     date: '2026-12-02',
-    photo: photoSilhouette,
-    photoAlt: 'Avant silhouette plate',
-    photoCaption: 'Plate 02 · The entrance, from the other side',
+    photo: photoRedWall,
+    photoAlt: 'A weathered hand touching a vermilion-red painted wall',
+    photoCaption: 'Docu Plate · Ang pader na pula',
     body: [
       'There is a vermilion record on the left wall of this site. Touch it and the room collapses into a monitor, and the exhibition begins. It is the only button that behaves like a door.',
       'I built it because portfolios ask for attention without offering an entrance. An entrance is a promise. This one is red, it spins, and it is yours to touch.',
@@ -118,9 +155,9 @@ export const JOURNAL: ContentEntry[] = [
     kind: 'journal',
     title: 'Proof of Work',
     date: '2026-12-01',
-    photo: photoVoid,
-    photoAlt: 'Brutalist void exhibition plate',
-    photoCaption: 'Plate 04 · Negative space, earned',
+    photo: proof,
+    photoAlt: 'Contact sheets and proof prints taped to a plaster wall in morning light',
+    photoCaption: 'Docu Plate · Ang mga proof sa pader',
     body: [
       'Planning is comfortable. Shipping is not. This week the rule was simple: anything not live by Friday does not exist. It is a harsh rule and a freeing one.',
       'The void in this photograph is the right kind — negative space that earned its place by removing everything that did not.',
@@ -132,8 +169,8 @@ export const JOURNAL: ContentEntry[] = [
     title: 'The Desk at 5:40 AM',
     date: '2026-11-29',
     photo: photoDesk,
-    photoAlt: 'Studio workstation in first light',
-    photoCaption: 'Workstation 01 · First light',
+    photoAlt: 'A wooden desk lit by a single lamp before sunrise',
+    photoCaption: 'Docu Plate · Alas-singko mw',
     body: [
       'Before the city wakes, the desk is just a surface and a lamp is just a lamp. At 5:40 the light arrives sideways and everything on it looks intentional. This is when the type gets set.',
       'No clients, no comments, no metrics — just the discipline of an empty page and a decision to make it beautiful anyway.',

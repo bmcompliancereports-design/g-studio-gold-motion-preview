@@ -4,6 +4,16 @@ import { FilmGrainOverlay } from '../FilmGrainOverlay';
 import { EASE_OUT } from '../../motion/editorial';
 import { ContentEntry } from '../../content/types';
 import { entryNumber, formatDate, pickTemplate, readingTime } from '../../content/engine';
+import { buildShareCard, excerptOf } from './shareCard';
+
+const PHOTO_KEY = 'g-studio-photo-v1';
+const loadOverrides = (): Record<string, string> => {
+  try {
+    return JSON.parse(window.localStorage.getItem(PHOTO_KEY) || '{}');
+  } catch {
+    return {};
+  }
+};
 
 interface ReadingOverlayProps {
   entry: ContentEntry;
@@ -28,6 +38,9 @@ export const ReadingOverlay: React.FC<ReadingOverlayProps> = ({
 }) => {
   const rootRef = useRef<HTMLDivElement>(null);
   const [copied, setCopied] = useState(false);
+  const [overrides, setOverrides] = useState<Record<string, string>>(loadOverrides);
+  const [shareState, setShareState] = useState<'idle' | 'shared' | 'saved' | 'err'>('idle');
+  const photoSrc = overrides[entry.id] ?? entry.photo;
   const template = useMemo(() => pickTemplate(entry, pool), [entry, pool]);
   const num = entryNumber(entry);
 
@@ -85,6 +98,76 @@ export const ReadingOverlay: React.FC<ReadingOverlayProps> = ({
     }
   };
 
+  const persistOverrides = (next: Record<string, string>) => {
+    setOverrides(next);
+    try {
+      window.localStorage.setItem(PHOTO_KEY, JSON.stringify(next));
+    } catch {
+      /* storage full or unavailable: override applies for this visit only */
+    }
+  };
+
+  // One click opens the picker; the new photo replaces this entry's picture (stored per-device)
+  const onPhotoFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0];
+    e.target.value = '';
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const max = 1600;
+        const s = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * s);
+        c.height = Math.round(img.height * s);
+        c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
+        persistOverrides({ ...loadOverrides(), [entry.id]: c.toDataURL('image/jpeg', 0.85) });
+      };
+      img.src = String(reader.result);
+    };
+    reader.readAsDataURL(f);
+  };
+
+  const restorePhoto = () => {
+    const next = { ...loadOverrides() };
+    delete next[entry.id];
+    persistOverrides(next);
+  };
+
+  // IG story card: photo + title + excerpt + QR, shared via the system sheet (or downloaded)
+  const shareIG = async () => {
+    const url = `${window.location.origin}${window.location.pathname}?reading=${entry.id}`;
+    try {
+      const blob = await buildShareCard({
+        title: entry.title,
+        excerpt: excerptOf(entry.body),
+        photo: photoSrc,
+        url,
+      });
+      const file = new File([blob], `${entry.id}-ig-story.jpg`, { type: 'image/jpeg' });
+      try {
+        await navigator.clipboard.writeText(url);
+      } catch {
+        /* clipboard unavailable */
+      }
+      if (navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file], title: entry.title, text: entry.deck ?? entry.title });
+        setShareState('shared');
+      } else {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = file.name;
+        a.click();
+        window.setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        setShareState('saved');
+      }
+    } catch {
+      setShareState('err');
+    }
+    window.setTimeout(() => setShareState('idle'), 3200);
+  };
+
   const titleBlock = (overPhoto = false) => (
     <div>
       <div className={`${MONO} flex flex-wrap items-baseline gap-x-4 gap-y-1`}>
@@ -117,11 +200,11 @@ export const ReadingOverlay: React.FC<ReadingOverlayProps> = ({
   );
 
   const figure = (aspect: string, full?: boolean) =>
-    entry.photo ? (
+    photoSrc ? (
       <figure data-fade className={full ? 'w-full' : undefined}>
         <div className={`overflow-hidden ${aspect}`}>
           <img
-            src={entry.photo}
+            src={photoSrc}
             alt={entry.photoAlt ?? entry.title}
             loading="lazy"
             className="h-full w-full object-cover"
@@ -156,9 +239,9 @@ export const ReadingOverlay: React.FC<ReadingOverlayProps> = ({
     layout = (
       <>
         <div className="relative h-[64vh] min-h-[420px] w-full overflow-hidden">
-          {entry.photo && (
+          {photoSrc && (
             <img
-              src={entry.photo}
+              src={photoSrc}
               alt={entry.photoAlt ?? entry.title}
               className="h-full w-full object-cover"
             />
@@ -225,6 +308,32 @@ export const ReadingOverlay: React.FC<ReadingOverlayProps> = ({
           G. STUDIO · {entry.kind === 'article' ? 'WRITING' : 'JOURNAL'}
         </span>
         <div className="flex items-center gap-5">
+          <label className={`${MONO} cursor-pointer text-[#96918A] transition-colors duration-500 hover:text-[#F2EFE9]`}>
+            {overrides[entry.id] ? 'PALITAN ✎' : 'LAGAY NG LARAWAN ✎'}
+            <input type="file" accept="image/*" className="sr-only" onChange={onPhotoFile} />
+          </label>
+          {overrides[entry.id] && (
+            <button
+              type="button"
+              onClick={restorePhoto}
+              className={`${MONO} cursor-pointer text-[#96918A] transition-colors duration-500 hover:text-[#F2EFE9]`}
+            >
+              BALIKIN
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={shareIG}
+            className={`${MONO} cursor-pointer text-[#96918A] transition-colors duration-500 hover:text-[#F2EFE9]`}
+          >
+            {shareState === 'shared'
+              ? 'NA-SHARE ✓'
+              : shareState === 'saved'
+                ? 'NA-SAVE ✓ · LINK NA-COPY'
+                : shareState === 'err'
+                  ? 'BUMIGO · SUBUKAN MULKI'
+                  : 'IG STORY ↗'}
+          </button>
           <button
             type="button"
             onClick={copyLink}
