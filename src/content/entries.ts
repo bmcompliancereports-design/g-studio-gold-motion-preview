@@ -20,7 +20,7 @@ export const ARTICLES: ContentEntry[] = [
   {
     id: 'mga-bagay-na-naiwan',
     kind: 'article',
-    title: 'Mga Bagay na Naiwan Kapag Hindi Tayo Nakatingin',
+    title: 'Mga Bagay na Naiiwan Kapag Hindi Tayo Nakatingin',
     deck: "Hindi biglaan, hindi maingay. Gano'n yata talaga mawala ang karamihan ng bagay.",
     date: '2026-12-02',
     photo: photoLeftBehind,
