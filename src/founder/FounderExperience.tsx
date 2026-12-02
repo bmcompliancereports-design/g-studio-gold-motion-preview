@@ -2,6 +2,7 @@ import gsap from 'gsap';
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { FilmGrainOverlay } from '../components/FilmGrainOverlay';
 import { EASE_EXIT, EASE_OUT, maskExit, maskRise } from '../motion/editorial';
+import { useMagnetic } from '../motion/useMagnetic';
 import { fitWords } from './fitText';
 import { useScrollFx } from './useScrollFx';
 import { CARD_1, CARD_2, CARD_3, CARD_4, CLOSING, GOVERNANCE } from './copy';
@@ -752,6 +753,8 @@ const FounderStory: React.FC<{
   const H = vh || 800;
   const m = isMobile;
   const [W, setW] = useState(0);
+  // Magnetic attraction on the primary closing CTA (desktop fine pointers only)
+  const closingCtaRef = useMagnetic<HTMLButtonElement>();
 
   useLayoutEffect(() => {
     const host = hostRef.current;
@@ -1045,6 +1048,7 @@ const FounderStory: React.FC<{
       {/* ============ CLOSING CARD: LET'S BUILD ============ */}
       <section
         aria-labelledby="story-closing"
+        data-fx-scene
         className="relative w-full overflow-hidden bg-[#F2EFE9] text-[#0B0B0B]"
         style={{ minHeight: H }}
       >
@@ -1058,12 +1062,21 @@ const FounderStory: React.FC<{
             paddingBottom: 148,
           }}
         >
-          <p className={`${mono} border-t border-[#0B0B0B] pt-3 text-[#0B0B0B]/80`}>{CLOSING.sub}</p>
+          <p
+            className={`${mono} border-t border-[#0B0B0B] pt-3 text-[#0B0B0B]/80`}
+            data-fx-opacity="0,1"
+            data-fx-range="0.15,0.55"
+          >
+            {CLOSING.sub}
+          </p>
           <h2
             id="story-closing"
             data-fit={m ? undefined : ''}
             data-fit-max-cqw={9.2}
             data-fit-right={0}
+            data-fx-y="12,0"
+            data-fx-opacity="0,1"
+            data-fx-range="0.2,0.65"
             className={`font-display font-light leading-[0.94] tracking-[-0.055em] ${
               m ? 'mt-8 text-[14cqw]' : 'mt-[6vh] w-fit whitespace-nowrap text-[8.6cqw]'
             }`}
@@ -1082,8 +1095,14 @@ const FounderStory: React.FC<{
               <p className={`font-display leading-[1.5] text-[#0B0B0B]/80 ${m ? 'max-w-[34ch] text-[16px]' : 'max-w-[44ch] text-[clamp(16px,1.3cqw,20px)]'}`}>
                 {CLOSING.body}
               </p>
-              <div className="mt-9 flex flex-col items-start gap-5">
+              <div
+                className="mt-9 flex flex-col items-start gap-5"
+                data-fx-y="8,0"
+                data-fx-opacity="0,1"
+                data-fx-range="0.3,0.75"
+              >
                 <button
+                  ref={closingCtaRef}
                   type="button"
                   onClick={onStart}
                   className={`inline-flex min-h-[56px] cursor-pointer items-center bg-[#D43522] px-8 text-[15px] font-medium text-[#FBF8F2] transition-colors duration-500 ${EASE} hover:bg-[#0B0B0B] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0B0B0B]`}

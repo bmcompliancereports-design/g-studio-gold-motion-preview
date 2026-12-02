@@ -15,6 +15,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from
 import { SoundtrackSnapshot } from '../utils/soundtrackEngine';
 import { FilmGrainOverlay } from './FilmGrainOverlay';
 import { KineticExhibition, SelectedWorkPayload } from './KineticExhibition';
+import { ScrollProgressRail } from './ScrollProgressRail';
 import { FlipOriginRect, ProjectDetailOverlay } from './ProjectDetailOverlay';
 import { FounderExperience } from '../founder/FounderExperience';
 
@@ -521,6 +522,12 @@ export const AwakeningStage: React.FC<AwakeningStageProps> = ({
           chromeBottomRef={s5ChromeBottomRef}
         />
       </div>
+
+      {/* Editorial scroll progress rail — fades in once the exhibition takes over */}
+      <ScrollProgressRail
+        hostRef={scrollHostRef}
+        visible={exhibitionActive && !selectedPayload && !founderOpen}
+      />
 
       {/* Shared-Element FLIP Full-Screen Project Detail Experience */}
       {selectedPayload && (

@@ -8,6 +8,9 @@ import { useEffect } from 'react';
  *   data-fx-x="8,-4"        translateX in vw from progress 0 → 1
  *   data-fx-y="12,-12"      translateY in % of the element
  *   data-fx-scale="1.15,1"  scale
+ *   data-fx-rotate="-6,4"   rotation in degrees
+ *   data-fx-opacity="0,1"   opacity from → to
+ *   data-fx-blur="8,0"      blur in px (auto-clears at rest)
  *   data-fx-slit="44"       rectangular mask: opens from a centred vertical slit (inset % each side) to full frame
  *   data-fx-wipe="up|left|right|down"  rectangular mask travels in from one edge
  *   data-fx-range="0.1,0.6" sub-range of the scene's progress this element responds to
@@ -29,7 +32,7 @@ export function useScrollFx(
         scene,
         els: Array.from(
           scene.querySelectorAll<HTMLElement>(
-            '[data-fx-x],[data-fx-y],[data-fx-scale],[data-fx-slit],[data-fx-wipe]'
+            '[data-fx-x],[data-fx-y],[data-fx-scale],[data-fx-rotate],[data-fx-opacity],[data-fx-blur],[data-fx-slit],[data-fx-wipe]'
           )
         ),
       }));
@@ -55,6 +58,8 @@ export function useScrollFx(
           if (!enabled) {
             el.style.transform = '';
             el.style.clipPath = '';
+            el.style.opacity = '';
+            el.style.filter = '';
             continue;
           }
           const [r0, r1] = pair(el.dataset.fxRange, [0, 1]);
@@ -72,7 +77,20 @@ export function useScrollFx(
             const [a, b] = pair(el.dataset.fxScale, [1, 1]);
             parts.push(`scale(${(a + (b - a) * local).toFixed(4)})`);
           }
+          if (el.dataset.fxRotate) {
+            const [a, b] = pair(el.dataset.fxRotate, [0, 0]);
+            parts.push(`rotate(${(a + (b - a) * local).toFixed(3)}deg)`);
+          }
           el.style.transform = parts.join(' ');
+          if (el.dataset.fxOpacity) {
+            const [a, b] = pair(el.dataset.fxOpacity, [0, 1]);
+            el.style.opacity = (a + (b - a) * local).toFixed(3);
+          }
+          if (el.dataset.fxBlur) {
+            const [a, b] = pair(el.dataset.fxBlur, [0, 0]);
+            const v = a + (b - a) * local;
+            el.style.filter = v > 0.05 ? `blur(${v.toFixed(2)}px)` : '';
+          }
           if (el.dataset.fxSlit) {
             const s = Number(el.dataset.fxSlit) * (1 - local);
             el.style.clipPath = `inset(${(s * 0.35).toFixed(2)}% ${s.toFixed(2)}% ${(s * 0.35).toFixed(2)}% ${s.toFixed(2)}%)`;
