@@ -1,9 +1,9 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { FilmGrainOverlay } from '../FilmGrainOverlay';
 import { EASE_OUT } from '../../motion/editorial';
 import { ContentEntry } from '../../content/types';
-import { entryNumber, formatDate, pickTemplate, readingTime } from '../../content/engine';
+import { entryNumber, formatDate, readingTime } from '../../content/engine';
 import { buildShareCard, excerptOf } from './shareCard';
 import { ExhibitPhoto } from './ExhibitPhoto';
 
@@ -33,7 +33,6 @@ const MONO = 'font-mono-index text-[10px] tracking-[0.16em]';
  */
 export const ReadingOverlay: React.FC<ReadingOverlayProps> = ({
   entry,
-  pool,
   onClose,
   reducedMotion,
 }) => {
@@ -42,7 +41,6 @@ export const ReadingOverlay: React.FC<ReadingOverlayProps> = ({
   const [overrides, setOverrides] = useState<Record<string, string>>(loadOverrides);
   const [shareState, setShareState] = useState<'idle' | 'shared' | 'saved' | 'err'>('idle');
   const photoSrc = overrides[entry.id] ?? entry.photo;
-  const template = useMemo(() => pickTemplate(entry, pool), [entry, pool]);
   const num = entryNumber(entry);
 
   const metaLeft = entry.kind === 'article' ? 'ARTICLE' : 'JOURNAL';
@@ -206,23 +204,20 @@ export const ReadingOverlay: React.FC<ReadingOverlayProps> = ({
    * beneath. Local overrides (LAGAY NG LARAWAN) mount inside the same matte
    * so a swapped photo still reads as part of the show.
    */
-  const exhibit = (opts?: { maxWidth?: string; tall?: boolean }) =>
+  const exhibit = () =>
     photoSrc ? (
-      <div
-        data-fade
-        className={opts?.maxWidth ? `mx-auto w-full ${opts.maxWidth}` : 'w-full'}
-      >
+      <div data-fade className="w-full">
         <ExhibitPhoto
           src={photoSrc}
           alt={entry.photoAlt ?? entry.title}
           workTitle={entry.title}
           caption={
             overrides[entry.id]
-              ? 'Sariling larawan ang nakamont · I-highlight ang “BALIKIN” sa itaas para mabalik ang orihinal.'
+              ? 'Sariling larawan ang nakamont \u00b7 pindutin ang \u201cBALIKIN\u201d sa itaas para mabalik ang orihinal.'
               : entry.photoCaption
           }
           fit={overrides[entry.id] ? 'cover' : 'fit'}
-          className={opts?.tall ? 'max-w-[560px]' : ''}
+          maxH="max-h-[58vh]"
         />
       </div>
     ) : null;
@@ -234,7 +229,7 @@ export const ReadingOverlay: React.FC<ReadingOverlayProps> = ({
           key={i}
           data-fade
           className={`font-display font-light text-[clamp(16px,1.25cqw,19px)] leading-[1.72] tracking-[0.002em] text-[#D8D4CC]${
-            template === 'column' && i === 0
+            i === 0
               ? ' first-letter:float-left first-letter:mr-3 first-letter:font-serif-editorial first-letter:text-[4.6em] first-letter:leading-[0.84] first-letter:text-[#D43522]'
               : ''
           }`}
@@ -245,71 +240,46 @@ export const ReadingOverlay: React.FC<ReadingOverlayProps> = ({
     </div>
   );
 
-  let layout: React.ReactNode;
-  if (template === 'fullbleed') {
-    layout = (
-      <>
-        <div className="relative h-[64vh] min-h-[420px] w-full overflow-hidden">
-          {photoSrc && (
-            <img
-              src={photoSrc}
-              alt={entry.photoAlt ?? entry.title}
-              className="h-full w-full object-cover"
-            />
-          )}
-          <div className="absolute inset-0 bg-gradient-to-t from-[#070707] via-[#070707]/35 to-transparent" />
-          <div className="absolute inset-x-0 bottom-0 px-[6%] pb-12 md:px-[5.5%] md:pb-16">
-            {titleBlock(true)}
-          </div>
-          {photoSrc && (
-            <span className="absolute right-[5%] top-24 hidden font-mono text-[9px] uppercase tracking-[0.2em] text-white/60 md:block">
-              {entry.photoCaption ?? ''}
-            </span>
-          )}
-        </div>
-        <div className="mx-auto w-full max-w-[68ch] px-[6%] py-16 md:py-20">{bodyBlock}</div>
-      </>
-    );
-  } else if (template === 'split') {
-    layout = (
-      <div className="mx-auto grid w-full max-w-[1360px] grid-cols-1 gap-10 px-[6%] pt-12 pb-16 md:grid-cols-12 md:gap-12 md:px-[5.5%] md:pt-[9vh] md:pb-24">
-        <div className="md:col-span-5">
-          <div className="md:sticky md:top-[9vh]">{exhibit({ maxWidth: 'max-w-[420px]', tall: true })}</div>
-        </div>
-        <div className="md:col-span-6 md:col-start-7">
-          {titleBlock()}
-          <div className="mt-10">{bodyBlock}</div>
-        </div>
-      </div>
-    );
-  } else if (template === 'column') {
-    layout = (
-      <div className="mx-auto w-full max-w-[64ch] px-[6%] pt-12 pb-16 md:pt-[11vh] md:pb-24">
+  /**
+   * Desktop: the mounted photograph lives on ONE side of the wall (sticky as
+   * you read), the text on the other — the side alternates per entry so the
+   * stream keeps its rhythm. Mobile: vertical — title, mount, body.
+   */
+  const numInt = parseInt(num, 10) || 0;
+  const photoLeft = numInt % 2 === 1;
+  const layout = (
+    <div className="mx-auto grid w-full max-w-[1360px] grid-cols-1 gap-10 px-[6%] pt-12 pb-16 md:grid-cols-12 md:gap-x-14 md:gap-y-14 md:px-[5.5%] md:pt-[10vh] md:pb-24">
+      <header
+        className={
+          photoLeft
+            ? 'md:col-span-6 md:col-start-7 md:row-start-1'
+            : 'md:col-span-6 md:col-start-1 md:row-start-1'
+        }
+      >
         {titleBlock()}
-        {photoSrc && <div className="mt-12">{exhibit()}</div>}
-        <div className="mt-10">{bodyBlock}</div>
-      </div>
-    );
-  } else if (template === 'bands') {
-    layout = (
-      <>
-        <div className="mx-auto w-full max-w-[1360px] px-[6%] pt-12 md:px-[5.5%] md:pt-[9vh]">
-          {titleBlock()}
+      </header>
+      {photoSrc && (
+        <div
+          className={
+            photoLeft
+              ? 'md:col-span-5 md:col-start-1 md:row-start-1 md:row-span-2'
+              : 'md:col-span-5 md:col-start-8 md:row-start-1 md:row-span-2'
+          }
+        >
+          <div className="md:sticky md:top-[10vh]">{exhibit()}</div>
         </div>
-        <div className="mt-12 w-full px-[6%] md:px-[5.5%]">{exhibit({ maxWidth: 'max-w-[1080px]' })}</div>
-        <div className="mx-auto w-full max-w-[72ch] px-[6%] py-14 md:py-20">{bodyBlock}</div>
-      </>
-    );
-  } else {
-    // plate (default)
-    layout = (
-      <div className="mx-auto w-full max-w-[1360px] px-[6%] pt-12 pb-16 md:px-[5.5%] md:pt-[9vh] md:pb-24">
-        {titleBlock()}
-        <div className="mt-12">{exhibit({ maxWidth: 'max-w-[860px]' })}</div>
-        <div className="mx-auto mt-14 max-w-[68ch]">{bodyBlock}</div>
+      )}
+      <div
+        className={
+          photoLeft
+            ? 'md:col-span-6 md:col-start-7 md:row-start-2'
+            : 'md:col-span-6 md:col-start-1 md:row-start-2'
+        }
+      >
+        {bodyBlock}
       </div>
-    );
-  }
+    </div>
+  );
 
   return (
     <div

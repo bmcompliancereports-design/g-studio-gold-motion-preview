@@ -16,6 +16,8 @@ interface ExhibitPhotoProps {
   caption?: string
   /** 'fit' shows the whole print (ND licences forbid cropping); 'cover' fills the frame. */
   fit?: 'fit' | 'cover'
+  /** Height cap for the print in fit mode (Tailwind class). */
+  maxH?: string
   className?: string
 }
 
@@ -27,6 +29,7 @@ export function ExhibitPhoto({
   workTitle,
   caption,
   fit = 'fit',
+  maxH = 'max-h-[72vh]',
   className = '',
 }: ExhibitPhotoProps) {
   return (
@@ -40,7 +43,7 @@ export function ExhibitPhoto({
           loading="lazy"
           className={
             fit === 'fit'
-              ? 'block h-auto max-h-[72vh] w-auto max-w-full shadow-[0_0_0_1px_rgba(0,0,0,0.25)]'
+              ? `block h-auto ${maxH} w-auto max-w-full shadow-[0_0_0_1px_rgba(0,0,0,0.25)]`
               : 'block aspect-[4/3] w-full object-cover shadow-[0_0_0_1px_rgba(0,0,0,0.25)]'
           }
         />
