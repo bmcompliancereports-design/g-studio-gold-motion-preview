@@ -25,13 +25,13 @@ export const ARTICLES: ContentEntry[] = [
     date: '2026-12-02',
     photo: photoLeftBehind,
     photoAlt: 'Old family photographs, letters and reading glasses on a wooden table in afternoon light',
-    photoCaption: 'Docu Plate · Ang huling tawag',
+    photoCaption: 'Larawan: National Library of Ireland · Public Domain',
     body: [
       'May mga lumang numero pa rin ako ng mga taong hindi ko na pwedeng tawagan. Hindi naman sila patay, hindi rin kami magkaaway. Nagkaubusan lang talaga ng dahilan para mag-usap, hanggang sa nakakahiya nang mangamusta nang hindi ka naiilang.',
       'Gano\'n yata talaga mawala ang karamihan ng bagay. Hindi biglaan, hindi maingay. Isang araw, mapapansin mo na hindi mo na kailangang magmadaling umuwi dahil maaga, kasi hindi ka na pinapagalitan. Ang nanay mo, mas madalas nang nakasalamin kahit hindi nagbabasa. Ang tatay mo, mas matagal nang nakaupo sa labas habang nagkakape sa umaga. Hindi mo alam kung kailan nagsimula. Basta isang araw, ang tahimik na pala.',
       'Masyado tayong nagtitiwala sa bukas. Kapag tinanong kang kumain ka na, tango lang sabay labas. Ipinagpapaliban natin ang mga kaibigan sa pangakong hindi natutupad, hanggang sa ang "mamaya na" ay maging "hindi na na lang." Palagi nating pinaghihintay ang taong mahal natin sa pag-aakalang hindi sila kailanman mauubusan ng pang-unawa. Ang kaso, hindi naghihintay ang oras hanggang gumaan ang buhay mo.',
       'Kaya kadalasan, malalaman mong hindi na mauulit ang isang bagay pag matagal nang tapos. Walang nagpapaalala, at wala ring nagbibilang. Isang araw, susubukan mo na lang alalahanin kung ano ang huli n\'yong pinag-usapan o pinagtawanan, at mapapaisip ka na hindi mo na ito maalala.',
-      'Siguro kaya mabigat sa dibdib tingnan ang mga lumang pictures, o nakakaasar kapag hindi na pamilyar ang mga bagong kanta, kasi unti-unti mong naiintindihan: habang hindi tayo nakatingin, marami nang tahimik na umalis nang hindi mo man lang nahatid sa pinto.',
+      'Siguro kaya mabigat sa dibdib tingnan ang mga lumang pictures, o nakakaasar kapag hindi na pamilyar ang mga bagong kanta, kasi unti-unti mong naiintindihan: habang hindi tayo nakatingin, marami nang tahimik na umalis nang hindi mo man lang naihatid sa pinto.',
     ],
   },
   {
@@ -42,7 +42,7 @@ export const ARTICLES: ContentEntry[] = [
     date: '2026-12-02',
     photo: photoGate,
     photoAlt: 'A neighbor smiling behind a rusty gate in an eskinita at golden hour',
-    photoCaption: 'Docu Plate · Sa eskinita',
+    photoCaption: 'Larawan: DFID UK Government · CC BY 2.0',
     body: [
       'Tuwing may nahuhuling kriminal sa balita, halos siguradong may isang kapitbahay na haharap sa camera at magsasabing, "Nagulat nga po kami, kasi mabait naman \'yan." Tapos ang batayan niya: tahimik lang daw, at laging nakangiti pag nakakasalubong sa eskinita.',
       'Ang baba pala ng passing grade ng kabaitan dito. Basta hindi ka sinisigawan at nagpapaabot ng ulam pag may handaan, pasado na. Kaya kahit yung kamag-anak na puro sakit ng ulo ang dala, pagpasensyahan na lang daw, dahil mabait naman pag hindi lasing. Yung katrabahong walang ambag kundi tsismis at dahilan, hindi masibak, kasi mabait naman daw kasama sa kainan. Pagdating sa eleksyon, gano\'n pa rin ang kalakaran: kahit walang alam o matagal nang may bahid ang pangalan, iboboto pa rin, kasi palangiti naman at madaling kamayan.',
@@ -58,7 +58,7 @@ export const ARTICLES: ContentEntry[] = [
     deck: 'Templates are everywhere. The distance between them is a decision, repeated daily.',
     photo: photoStreetlight,
     photoAlt: 'A streetlight pooling light on a wet Manila street at night',
-    photoCaption: 'Docu Plate · Ang ilaw sa kalsada',
+    photoCaption: 'Larawan: Thomas Leuthard · CC BY',
     body: [
       'Every tool now begins with a template. Every framework ships with a demo, every demo with a screenshot, and every screenshot with a thousand clones behind it. The average is visible from a mile away — and the average is what most sites settle for.',
       'Taste is not a gift you are born with. It is the residue of decisions: what to keep, what to cut, what to refuse even when refusing is expensive. A studio that can explain why something is not there has more taste than one that can only explain why it is.',
@@ -74,7 +74,7 @@ export const ARTICLES: ContentEntry[] = [
     deck: 'Speed is a feature. So is the pause that makes it felt.',
     photo: photoSlow,
     photoAlt: 'An elderly couple sharing coffee on a bench at dusk',
-    photoCaption: 'Docu Plate · Kape sa hapon',
+    photoCaption: 'Larawan: Kristin Hardwick · CC0 1.0',
     body: [
       'The web optimized away patience. Everything instant, everything fed, everything scrolled past in a breath. And yet the moments people remember are the ones that made them slow down — a title card that takes its time, a room you enter through the right door.',
       'This studio builds entrances before content. A disc you can touch. A room that collapses into a monitor. That is not decoration; it is pacing. Pacing is how an interface tells you that what follows deserves attention.',
@@ -90,7 +90,7 @@ export const ARTICLES: ContentEntry[] = [
     deck: 'Sa papel, libre ang serbisyo. Sa totoong buhay, ikaw ang nagbabayad ng oras mo.',
     photo: photoQueue,
     photoAlt: 'Filipinos queuing with folders outside a barangay hall in the morning',
-    photoCaption: 'Docu Plate · Ang pila bago pa magbukas',
+    photoCaption: 'Larawan: J. Tewell · BY-NC 2.0',
     body: [
       'Alas-singko ng umaga ka pa lang gumising para pumila sa serbisyong malinaw na nakasulat sa tarpaulin na libre.',
       'Bago pa magbukas ng opisina ng alas-otso, nakagastos ka na ng pamasahe, nagpa-photocopy ng ID sa tindahang sampung piso ang bawat pahina, at nagpaalam nang absent sa trabaho. Kung arawan ang sahod mo, bawas na agad ang kita mo para sa buong araw bago ka pa man makakuha ng numero.',
@@ -104,7 +104,7 @@ export const ARTICLES: ContentEntry[] = [
       'Pero may mas matigas na problema: kahit nandiyan na ang sistema, kakaunti pa rin ang gumagamit nito. May mga QR code na sa pampublikong lugar, may anunsyo sa social media, at naipakilala na rin ito sa barangay assembly at pahayagang pangkomunidad.',
       'Dito makikita ang mas mabigat na realidad ng reporma sa gobyerno. Mas madaling magtayo ng maayos na sistema kaysa baguhin ang nakasanayan ng tao.',
       'Sa tagal ng panahong sanay ang Pilipino na mahirap, mabagal, at malabo ang proseso sa mga tanggapan ng gobyerno, naging awtomatiko na ang kilos natin: pumila muna, saka magtanong sa guard o sa bintana. Bihira ang naghahanap ng Citizen\u2019s Charter online dahil marami ang hindi sanay na may gobyernong nag-aayos ng impormasyon bago pa sila magreklamo.',
-      'Hangga\u2019t hindi nagiging kasing-natural ng pag-check ng Facebook ang pag-check ng requirements bago umalis ng bahay, mananatiling bakante ang magandang sistema. At patuloy pa ring babayaran ng mamamayan ng oras, pamasahe, at pagod ang serbisyong nakasulat sa pader na libre.',
+      'Hangga\u2019t hindi ang pag-check ng requirements bago umalis ng bahay ang magiging kasing-natural ng pag-check ng Facebook, mananatiling bakante ang magandang sistema. At patuloy pa ring babayaran ng mamamayan ng oras, pamasahe, at pagod ang serbisyong nakasulat sa pader na libre.',
       'Sources: Republic Act No. 11032 (Ease of Doing Business and Efficient Government Service Delivery Act of 2018); Barangay Batong Malake Digital Citizen\u2019s Charter (Project GABAY).',
     ],
   },
@@ -115,7 +115,7 @@ export const ARTICLES: ContentEntry[] = [
     deck: 'Silence can look like dignity — or like an empty room waiting to be filled.',
     photo: photoAlone,
     photoAlt: 'A lone figure walking away down a narrow alley at dawn',
-    photoCaption: 'Docu Plate · Ang layo ng daan',
+    photoCaption: 'Larawan: J. Tewell · BY-NC 2.0',
     body: [
       'Whenever a conflict turns ugly, someone nearby always offers the same advice. Take the high road. Do not engage. Let your work speak for itself, and the truth will eventually come out.',
       'It is comforting advice because it turns restraint into a strategy. It promises that if you stay calm and refuse to fight back, people will notice your composure, see through the noise, and figure out who was actually at fault.',
@@ -144,7 +144,7 @@ export const JOURNAL: ContentEntry[] = [
     date: '2026-12-02',
     photo: photoRedWall,
     photoAlt: 'A weathered hand touching a vermilion-red painted wall',
-    photoCaption: 'Docu Plate · Ang pader na pula',
+    photoCaption: 'Larawan: tim caynes · BY-NC 2.0',
     body: [
       'There is a vermilion record on the left wall of this site. Touch it and the room collapses into a monitor, and the exhibition begins. It is the only button that behaves like a door.',
       'I built it because portfolios ask for attention without offering an entrance. An entrance is a promise. This one is red, it spins, and it is yours to touch.',
@@ -157,7 +157,7 @@ export const JOURNAL: ContentEntry[] = [
     date: '2026-12-01',
     photo: proof,
     photoAlt: 'Contact sheets and proof prints taped to a plaster wall in morning light',
-    photoCaption: 'Docu Plate · Ang mga proof sa pader',
+    photoCaption: 'Larawan: Ronald L. Haeberle · PUBLIC DOMAIN',
     body: [
       'Planning is comfortable. Shipping is not. This week the rule was simple: anything not live by Friday does not exist. It is a harsh rule and a freeing one.',
       'The void in this photograph is the right kind — negative space that earned its place by removing everything that did not.',
@@ -170,7 +170,7 @@ export const JOURNAL: ContentEntry[] = [
     date: '2026-11-29',
     photo: photoDesk,
     photoAlt: 'A wooden desk lit by a single lamp before sunrise',
-    photoCaption: 'Docu Plate · Alas-singko mw',
+    photoCaption: 'Larawan: windy_sydney · BY-NC 2.0',
     body: [
       'Before the city wakes, the desk is just a surface and a lamp is just a lamp. At 5:40 the light arrives sideways and everything on it looks intentional. This is when the type gets set.',
       'No clients, no comments, no metrics — just the discipline of an empty page and a decision to make it beautiful anyway.',
