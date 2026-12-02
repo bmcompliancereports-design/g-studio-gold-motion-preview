@@ -11,11 +11,13 @@ import {
   maskRise,
 } from '../motion/editorial';
 import gsap from 'gsap';
-import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { SoundtrackSnapshot } from '../utils/soundtrackEngine';
 import { FilmGrainOverlay } from './FilmGrainOverlay';
 import { KineticExhibition, SelectedWorkPayload } from './KineticExhibition';
 import { ScrollProgressRail } from './ScrollProgressRail';
+import { ReadingOverlay } from './reading/ReadingOverlay';
+import { ALL_ENTRIES, findEntry } from '../content/engine';
 import { FlipOriginRect, ProjectDetailOverlay } from './ProjectDetailOverlay';
 import { FounderExperience } from '../founder/FounderExperience';
 
@@ -97,6 +99,42 @@ export const AwakeningStage: React.FC<AwakeningStageProps> = ({
   const [selectedPayload, setSelectedPayload] = useState<SelectedWorkPayload | null>(null);
   const [founderOpen, setFounderOpen] = useState<boolean>(false);
   const founderReturnFocusRef = useRef<HTMLElement | null>(null);
+
+  // WRITTEN WORD / JOURNAL reading overlay (+ shareable ?reading=<id> deep link)
+  const [readingId, setReadingId] = useState<string | null>(null);
+
+  const openReading = useCallback((id: string) => {
+    setReadingId(id);
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set('reading', id);
+      window.history.replaceState(null, '', url.toString());
+    } catch {
+      /* ignore URL sync errors */
+    }
+  }, []);
+
+  const closeReading = useCallback(() => {
+    setReadingId(null);
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('reading');
+      window.history.replaceState(null, '', url.toString());
+    } catch {
+      /* ignore URL sync errors */
+    }
+  }, []);
+
+  // Deep link: a shared ?reading=<id> URL opens the entry directly
+  useEffect(() => {
+    const param = new URLSearchParams(window.location.search).get('reading');
+    if (param && findEntry(param)) setReadingId(param);
+  }, []);
+
+  const readingEntry = useMemo(
+    () => (readingId ? findEntry(readingId) ?? null : null),
+    [readingId]
+  );
 
   const handleOpenFounder = useCallback(() => {
     founderReturnFocusRef.current = document.activeElement as HTMLElement | null;
@@ -516,6 +554,7 @@ export const AwakeningStage: React.FC<AwakeningStageProps> = ({
           onReplay={onReplay}
           onReturnToEntrance={onReturnToEntrance}
           onOpenFounder={handleOpenFounder}
+          onOpenReading={openReading}
           lightRef={s5LightRef}
           headerRef={s5HeaderRef}
           stageContentRef={s5StageContentRef}
@@ -557,6 +596,16 @@ export const AwakeningStage: React.FC<AwakeningStageProps> = ({
               if (host && el) host.scrollTo({ top: el.offsetTop, behavior: reducedMotion ? 'auto' : 'smooth' });
             });
           }}
+        />
+      )}
+
+      {/* Full-screen reading experience (WRITTEN WORD / JOURNAL) */}
+      {readingEntry && (
+        <ReadingOverlay
+          entry={readingEntry}
+          pool={ALL_ENTRIES}
+          onClose={closeReading}
+          reducedMotion={reducedMotion}
         />
       )}
 

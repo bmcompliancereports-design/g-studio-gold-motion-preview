@@ -4,6 +4,7 @@ import { FlipOriginRect } from './ProjectDetailOverlay';
 import { directionalBlur } from '../motion/editorial';
 import { FounderTeaser } from '../founder/FounderTeaser';
 import { DoTheMaths } from '../maths/DoTheMaths';
+import { WritingSections } from './reading/WritingSections';
 
 
 
@@ -23,6 +24,8 @@ interface KineticExhibitionProps {
   onReplay: () => void;
   onReturnToEntrance: () => void;
   onOpenFounder: () => void;
+  /** Open a WRITTEN WORD / JOURNAL entry in the reading overlay */
+  onOpenReading: (id: string) => void;
   /** Refs passed down so AwakeningStage Scene 05 entrance can illuminate the stage as one unified system */
   lightRef: React.RefObject<HTMLDivElement | null>;
   headerRef: React.RefObject<HTMLElement | null>;
@@ -44,6 +47,7 @@ export const KineticExhibition: React.FC<KineticExhibitionProps> = ({
   onReplay,
   onReturnToEntrance,
   onOpenFounder,
+  onOpenReading,
   lightRef,
   headerRef,
   stageContentRef,
@@ -534,6 +538,12 @@ export const KineticExhibition: React.FC<KineticExhibitionProps> = ({
           if (host && next) host.scrollTo({ top: next.offsetTop, behavior: reducedMotion ? 'auto' : 'smooth' });
         }}
       />
+
+      {/* =================================================================== */}
+      {/* WRITTEN WORD & JOURNAL — curated essays + dated field notes         */}
+      {/* (auto-templated reading overlays via onOpenReading)                 */}
+      {/* =================================================================== */}
+      <WritingSections isMobile={isMobile} onOpenReading={onOpenReading} />
 
       {/* =================================================================== */}
       {/* NATURAL RELEASE — EDITORIAL STATEMENT & ARCHITECTURAL COLOPHON      */}
