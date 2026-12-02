@@ -134,3 +134,87 @@
 @media (prefers-reduced-motion: reduce) {
   .gold-record-label { animation: none; }
 }
+
+/* Mobile founder framing: the photograph sits on a lower band and dissolves into its own backdrop tone */
+.band-fade {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 16%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 16%);
+}
+
+/* DO THE MATHS — sharp editorial range control */
+.gs-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 28px;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.gs-range::-webkit-slider-runnable-track {
+  height: 2px;
+  background: linear-gradient(to right, #d43522 0 var(--fill, 0%), rgba(242, 239, 233, 0.22) var(--fill, 0%) 100%);
+}
+.gs-range::-moz-range-track {
+  height: 2px;
+  background: rgba(242, 239, 233, 0.22);
+}
+.gs-range::-moz-range-progress {
+  height: 2px;
+  background: #d43522;
+}
+.gs-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 22px;
+  margin-top: -10px;
+  background: #f2efe9;
+  border: 0;
+  border-radius: 0;
+  transition: background-color 0.4s var(--ease-editorial);
+}
+.gs-range::-moz-range-thumb {
+  width: 14px;
+  height: 22px;
+  background: #f2efe9;
+  border: 0;
+  border-radius: 0;
+}
+.gs-range:hover::-webkit-slider-thumb,
+.gs-range:focus-visible::-webkit-slider-thumb {
+  background: #d43522;
+}
+.gs-range:focus-visible {
+  outline: 1px solid #f2efe9;
+  outline-offset: 4px;
+}
+@media (pointer: coarse) {
+  .gs-range { height: 44px; }
+}
+
+/* Founder story: decode cue and inline-SVG diagram draws. Every curve is the site's exponential ease-out. */
+@keyframes scramble-cue {
+  0% { box-shadow: 0 0 0 0 rgba(212, 53, 34, 0.55); }
+  70% { box-shadow: 0 0 0 0.3em rgba(212, 53, 34, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(212, 53, 34, 0); }
+}
+.scramble-cue {
+  background: #d43522;
+  animation: scramble-cue 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.dg-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 1.25s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0s);
+}
+.dg-fade {
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0s), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0s);
+}
+[data-dg-in] .dg-draw { stroke-dashoffset: 0; }
+[data-dg-in] .dg-fade { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .scramble-cue { animation: none; }
+  .dg-draw, .dg-fade { transition: none; }
+}

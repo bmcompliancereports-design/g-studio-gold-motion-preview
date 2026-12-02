@@ -108,7 +108,7 @@ export const VermilionVinylDisc: React.FC<VermilionVinylDiscProps> = ({
     <button
       type="button"
       disabled={hidden}
-      aria-label="Enter G. STUDIO — click, tap, or press Enter on the rotating gold G. vinyl disc. Drag to calibrate wall position."
+      aria-label="Enter G. STUDIO: click, tap, or press Enter on the rotating gold G. vinyl disc. Drag to calibrate wall position."
       title={
         interactive
           ? 'Click to enter G. STUDIO · Drag to calibrate wall position'

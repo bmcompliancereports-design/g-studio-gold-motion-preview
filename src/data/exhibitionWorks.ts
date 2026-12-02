@@ -60,7 +60,7 @@ export const EXHIBITION_WORKS: readonly ExhibitionWork[] = [
     summary:
       'Small-batch formulation and craft provenance suite uniting tactile apothecary sensibilities with disciplined lot-level operational visibility.',
     statement:
-      'Designed around the quiet rhythm of workshop craft—where every vessel, formula, and release carries unmistakable material weight.',
+      'Designed around the quiet rhythm of workshop craft, where every vessel, formula, and release carries unmistakable material weight.',
     deliverables: ['Brand Identity', 'Digital Flagship', 'Production Interface', 'Editorial Film'],
   },
   {
@@ -125,7 +125,7 @@ export const EXHIBITION_WORKS: readonly ExhibitionWork[] = [
     summary:
       'Digital monograph reader and archival catalog designed to honor the margins, paper grain, and pacing of Swiss fine-art publishing.',
     statement:
-      'Treating every screen like an uncut rag-paper spread—guided by strict modular baselines and uninterrupted photographic stillness.',
+      'Treating every screen like an uncut rag-paper spread, guided by strict modular baselines and uninterrupted photographic stillness.',
     deliverables: ['Editorial System', 'Typography', 'Reading Engine'],
   },
   {

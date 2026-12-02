@@ -11,11 +11,15 @@ import {
   maskRise,
 } from '../motion/editorial';
 import gsap from 'gsap';
-import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { SoundtrackSnapshot } from '../utils/soundtrackEngine';
 import { FilmGrainOverlay } from './FilmGrainOverlay';
 import { KineticExhibition, SelectedWorkPayload } from './KineticExhibition';
+import { ScrollProgressRail } from './ScrollProgressRail';
+import { ReadingOverlay } from './reading/ReadingOverlay';
+import { ALL_ENTRIES, findEntry } from '../content/engine';
 import { FlipOriginRect, ProjectDetailOverlay } from './ProjectDetailOverlay';
+import { FounderExperience } from '../founder/FounderExperience';
 
 interface AwakeningStageProps {
   isMobile: boolean;
@@ -63,7 +67,7 @@ export const AwakeningStage: React.FC<AwakeningStageProps> = ({
   const savedScrollTopRef = useRef<number>(0);
   const coverRectGetterRef = useRef<(workId: string) => FlipOriginRect | null>(() => null);
 
-  // Scene 02 refs ("Websites are everywhere.")
+  // Scene 02 refs ("Templates are everywhere.")
   const s2ContainerRef = useRef<HTMLDivElement>(null);
   const s2Word1MaskRef = useRef<HTMLDivElement>(null);
   const s2Word1Ref = useRef<HTMLSpanElement>(null);
@@ -93,6 +97,53 @@ export const AwakeningStage: React.FC<AwakeningStageProps> = ({
 
   const [exhibitionActive, setExhibitionActive] = useState<boolean>(false);
   const [selectedPayload, setSelectedPayload] = useState<SelectedWorkPayload | null>(null);
+  const [founderOpen, setFounderOpen] = useState<boolean>(false);
+  const founderReturnFocusRef = useRef<HTMLElement | null>(null);
+
+  // WRITTEN WORD / JOURNAL reading overlay (+ shareable ?reading=<id> deep link)
+  const [readingId, setReadingId] = useState<string | null>(null);
+
+  const openReading = useCallback((id: string) => {
+    setReadingId(id);
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set('reading', id);
+      window.history.replaceState(null, '', url.toString());
+    } catch {
+      /* ignore URL sync errors */
+    }
+  }, []);
+
+  const closeReading = useCallback(() => {
+    setReadingId(null);
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('reading');
+      window.history.replaceState(null, '', url.toString());
+    } catch {
+      /* ignore URL sync errors */
+    }
+  }, []);
+
+  // Deep link: a shared ?reading=<id> URL opens the entry directly
+  useEffect(() => {
+    const param = new URLSearchParams(window.location.search).get('reading');
+    if (param && findEntry(param)) setReadingId(param);
+  }, []);
+
+  const readingEntry = useMemo(
+    () => (readingId ? findEntry(readingId) ?? null : null),
+    [readingId]
+  );
+
+  const handleOpenFounder = useCallback(() => {
+    founderReturnFocusRef.current = document.activeElement as HTMLElement | null;
+    setFounderOpen(true);
+  }, []);
+  const handleCloseFounder = useCallback(() => {
+    setFounderOpen(false);
+    window.requestAnimationFrame(() => founderReturnFocusRef.current?.focus?.({ preventScroll: true }));
+  }, []);
 
   const handleRegisterCoverRectGetter = useCallback(
     (getter: (workId: string) => FlipOriginRect | null) => {
@@ -157,11 +208,11 @@ export const AwakeningStage: React.FC<AwakeningStageProps> = ({
         const calm = gsap.timeline();
         timelineRef.current = calm;
         calm.set(s2ContainerRef.current, {autoAlpha: 1})
+          .call(() => { void soundtrackEngine.startAtCue(); }, [], 0.05)
           .set(s2ContainerRef.current, {autoAlpha: 0}, 1.6)
           .set(s3ContainerRef.current, {autoAlpha: 1}, 1.6)
           .set(s3ContainerRef.current, {autoAlpha: 0}, 3.2)
           .set(s4ContainerRef.current, {autoAlpha: 1}, 3.2)
-          .call(() => { void soundtrackEngine.startAtCue(); }, [], 3.2)
           .set(s4ContainerRef.current, {autoAlpha: 0}, 4.8)
           .call(() => setExhibitionActive(true), [], 4.8);
         return;
@@ -197,7 +248,7 @@ export const AwakeningStage: React.FC<AwakeningStageProps> = ({
       gsap.set(s3ContainerRef.current, { autoAlpha: 0, scale: 0.97, transformOrigin: '50% 55%' });
       gsap.set(s3PrefixRef.current, { yPercent: 108 });
       gsap.set(s3RuleRef.current, { scaleX: 0, transformOrigin: 'left center' });
-      gsap.set(s3TasteRef.current, { yPercent: 104, scale: 1.04, transformOrigin: '50% 100%' });
+      gsap.set(s3TasteRef.current, { yPercent: 104, scale: 1.04, transformOrigin: '0% 100%' });
 
       gsap.set(s4ContainerRef.current, { autoAlpha: 0 });
       gsap.set(s4WordmarkRef.current, { scale: 0.9, transformOrigin: '50% 50%' });
@@ -221,11 +272,13 @@ export const AwakeningStage: React.FC<AwakeningStageProps> = ({
       timelineRef.current = tl;
 
       // =====================================================================
-      // SCENE 02 — "Websites / are / everywhere."  (0.00 – 2.55s)
+      // SCENE 02 — "Templates / are / everywhere."  (0.00 – 2.55s)
       // Camera arrives (slight push), three lines rise out of their masks with
       // a tight stagger and vertical motion blur that resolves to razor-sharp.
       // =====================================================================
       tl.to(s2ContainerRef.current, { scale: 1, duration: 2.6, ease: EASE_OUT }, 0);
+      // Feel Good Inc. enters with the statement itself.
+      tl.call(() => { void soundtrackEngine.startAtCue(); }, [], 0.05);
       s2Words.forEach((el, i) => {
         const at = 0.1 + i * 0.11;
         tl.to(el, { yPercent: 0, duration: DUR.rise, ease: EASE_OUT }, at);
@@ -272,7 +325,6 @@ export const AwakeningStage: React.FC<AwakeningStageProps> = ({
       // whole lockup settles forward from depth (same zoom vector).
       // =====================================================================
       tl.set(s4ContainerRef.current, { autoAlpha: 1 }, 4.92);
-      tl.call(() => { void soundtrackEngine.startAtCue(); }, [], 5.0);
       tl.to(s4WordmarkRef.current, { scale: 1, duration: 2.2, ease: EASE_OUT }, 4.92);
       tl.add(maskRise(letterEls, { duration: 1.1, stagger: STAGGER.letter, blur: 4 }), 4.96);
       tl.to(s4WordmarkRef.current, { scale: 1.025, duration: 1.2, ease: EASE_DRIFT }, 6.45);
@@ -322,7 +374,7 @@ export const AwakeningStage: React.FC<AwakeningStageProps> = ({
       className="relative h-full w-full overflow-hidden bg-[#000000] text-[#F2EFE9] [container-type:inline-size]"
     >
       {/* Whisper-quiet floating top-right utility strip — hidden while project detail overlay is open */}
-      {!selectedPayload && (
+      {!selectedPayload && !founderOpen && (
         <div className="absolute top-4 right-5 z-50 flex items-center gap-4 select-none">
           {/* Discreet sound activation control strictly when relevant */}
           {soundtrack.hasSource && ['autoplay-blocked', 'paused'].includes(soundtrack.status) && (
@@ -378,41 +430,32 @@ export const AwakeningStage: React.FC<AwakeningStageProps> = ({
       {/* FULL-SCREEN CINEMATIC OVERLAY STAGES (SCENES 02, 03, 04)          */}
       {/* ================================================================= */}
 
-      {/* SCENE 02 — Monumental Floating "Websites are everywhere." */}
+      {/* SCENE 02 — Monumental Floating "Templates are everywhere." */}
       <div
         ref={s2ContainerRef}
         aria-hidden={exhibitionActive}
-        className="pointer-events-none absolute inset-0 z-30 flex flex-col justify-center bg-[#000000] px-[6%] md:px-[8%]"
+        className="pointer-events-none absolute inset-0 z-30 flex flex-col justify-center bg-[#000000] pl-[7%] pr-[12%] md:px-[8%]"
       >
-        <div className="mx-auto w-full max-w-[1320px] space-y-2 md:space-y-4">
-          <div ref={s2Word1MaskRef} className="overflow-hidden">
-            <span
-              ref={s2Word1Ref}
-              className="block font-display text-[clamp(2.8rem,9.2cqw,8.6rem)] font-light leading-[0.94] tracking-[-0.04em] text-[#EAE6DE]"
-            >
-              Websites
-            </span>
+        {/* One editorial axis: both lines share a single left edge. Line 1 is the quiet set-up,
+            line 2 is the statement, set larger, heavier and tighter directly beneath it. */}
+        <div className="mx-auto w-full max-w-[1320px]">
+          <div className="flex flex-wrap items-baseline gap-x-[0.26em] font-display text-[clamp(2.1rem,9.6cqw,7rem)] font-light leading-[1.04] tracking-[-0.03em] text-[#A29D94]">
+            <div ref={s2Word1MaskRef} className="overflow-hidden pb-[0.06em]">
+              <span ref={s2Word1Ref} className="block">
+                Templates
+              </span>
+            </div>
+            <div ref={s2Word2MaskRef} className="overflow-hidden pb-[0.06em]">
+              <span ref={s2Word2Ref} className="block">
+                are
+              </span>
+            </div>
           </div>
 
-          <div
-            ref={s2Word2MaskRef}
-            className="overflow-hidden pl-[14%] md:pl-[26%]"
-          >
-            <span
-              ref={s2Word2Ref}
-              className="block font-display text-[clamp(2.4rem,7.8cqw,7.2rem)] font-light leading-[0.96] tracking-[-0.03em] text-[#8E8981]"
-            >
-              are
-            </span>
-          </div>
-
-          <div
-            ref={s2Word3MaskRef}
-            className="overflow-hidden pl-[6%] md:pl-[42%]"
-          >
+          <div ref={s2Word3MaskRef} className="-ml-[0.04em] mt-[0.1em] overflow-hidden pb-[0.08em] md:mt-[0.16em]">
             <span
               ref={s2Word3Ref}
-              className="block font-display text-[clamp(3rem,9.6cqw,9.2rem)] font-medium leading-[0.92] tracking-[-0.045em] text-[#F4F0E8]"
+              className="block font-display text-[clamp(2.8rem,14.2cqw,12rem)] font-semibold leading-[0.95] tracking-[-0.03em] text-[#F4F0E8]"
             >
               everywhere.
             </span>
@@ -424,14 +467,16 @@ export const AwakeningStage: React.FC<AwakeningStageProps> = ({
       <div
         ref={s3ContainerRef}
         aria-hidden={exhibitionActive}
-        className="pointer-events-none absolute inset-0 z-30 flex flex-col items-center justify-center bg-[#000000] px-[5%]"
+        className="pointer-events-none absolute inset-0 z-30 flex flex-col justify-center bg-[#000000] pl-[7%] pr-[12%] md:px-[8%]"
       >
-        <div className="w-full max-w-[1360px]">
-          <div className="flex items-center gap-6 md:gap-10 mb-2 md:mb-4 pl-[4%] md:pl-[8%]">
-            <div ref={s3PrefixMaskRef} className="overflow-hidden shrink-0">
+        {/* One punchline, one axis: Taste sits above a thin red rule that runs exactly as wide as
+            the italic word beneath it, so the three parts lock together as a single lockup. */}
+        <div className="mx-auto w-full max-w-[1320px]">
+          <div className="flex w-fit flex-col">
+            <div ref={s3PrefixMaskRef} className="overflow-hidden pb-[0.06em]">
               <span
                 ref={s3PrefixRef}
-                className="block font-display text-[clamp(1.45rem,3.6cqw,3.4rem)] font-light tracking-[-0.02em] text-[#9E9991]"
+                className="block font-display text-[clamp(3.2rem,20cqw,10rem)] font-light leading-[1] tracking-[-0.03em] text-[#B5B0A7]"
               >
                 Taste
               </span>
@@ -439,20 +484,16 @@ export const AwakeningStage: React.FC<AwakeningStageProps> = ({
             <div
               ref={s3RuleRef}
               aria-hidden="true"
-              className="h-px flex-1 max-w-[260px] bg-[#D43522]"
+              className="my-[clamp(0.9rem,3.2cqw,1.9rem)] h-px w-full bg-[#D43522]"
             />
-          </div>
-
-          <div
-            ref={s3TasteMaskRef}
-            className="overflow-hidden text-center md:text-right pr-0 md:pr-[6%]"
-          >
-            <span
-              ref={s3TasteRef}
-              className="inline-block studio-signature italic text-[clamp(5.2rem,24cqw,22.5rem)] font-normal leading-[0.82] tracking-[-0.025em] text-[#F7F4ED]"
-            >
-              isn’t<span className="text-[#D43522]">.</span>
-            </span>
+            <div ref={s3TasteMaskRef} className="overflow-hidden pr-[0.08em]">
+              <span
+                ref={s3TasteRef}
+                className="block studio-signature italic text-[clamp(7rem,50cqw,34rem)] font-normal leading-[0.86] tracking-[-0.025em] text-[#F7F4ED]"
+              >
+                isn’t<span className="text-[#D43522]">.</span>
+              </span>
+            </div>
           </div>
         </div>
       </div>
@@ -500,7 +541,8 @@ export const AwakeningStage: React.FC<AwakeningStageProps> = ({
           exhibitionActive
             ? 'overflow-y-auto overflow-x-hidden'
             : 'overflow-hidden'
-        } ${selectedPayload ? 'pointer-events-none' : ''}`}
+        } ${selectedPayload || founderOpen ? 'pointer-events-none' : ''}`}
+        inert={founderOpen}
       >
         <KineticExhibition
           scrollHostRef={scrollHostRef}
@@ -511,12 +553,20 @@ export const AwakeningStage: React.FC<AwakeningStageProps> = ({
           onRegisterCoverRectGetter={handleRegisterCoverRectGetter}
           onReplay={onReplay}
           onReturnToEntrance={onReturnToEntrance}
+          onOpenFounder={handleOpenFounder}
+          onOpenReading={openReading}
           lightRef={s5LightRef}
           headerRef={s5HeaderRef}
           stageContentRef={s5StageContentRef}
           chromeBottomRef={s5ChromeBottomRef}
         />
       </div>
+
+      {/* Editorial scroll progress rail — fades in once the exhibition takes over */}
+      <ScrollProgressRail
+        hostRef={scrollHostRef}
+        visible={exhibitionActive && !selectedPayload && !founderOpen}
+      />
 
       {/* Shared-Element FLIP Full-Screen Project Detail Experience */}
       {selectedPayload && (
@@ -529,6 +579,33 @@ export const AwakeningStage: React.FC<AwakeningStageProps> = ({
           isMobile={isMobile}
           reducedMotion={reducedMotion}
           onCloseComplete={handleCloseDetailComplete}
+        />
+      )}
+
+      {/* THE MAN BEHIND — founder film + story */}
+      {founderOpen && (
+        <FounderExperience
+          isMobile={isMobile}
+          reducedMotion={reducedMotion}
+          onClose={handleCloseFounder}
+          onStartProject={() => {
+            // the overlay has closed: take the visitor to the studio's inquiry section
+            window.requestAnimationFrame(() => {
+              const host = scrollHostRef.current;
+              const el = document.getElementById('launch-a-project');
+              if (host && el) host.scrollTo({ top: el.offsetTop, behavior: reducedMotion ? 'auto' : 'smooth' });
+            });
+          }}
+        />
+      )}
+
+      {/* Full-screen reading experience (WRITTEN WORD / JOURNAL) */}
+      {readingEntry && (
+        <ReadingOverlay
+          entry={readingEntry}
+          pool={ALL_ENTRIES}
+          onClose={closeReading}
+          reducedMotion={reducedMotion}
         />
       )}
 

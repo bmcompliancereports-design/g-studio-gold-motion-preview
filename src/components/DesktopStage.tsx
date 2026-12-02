@@ -82,7 +82,7 @@ export const DesktopStage: React.FC<DesktopStageProps> = ({
   return (
     <main
       ref={stageRef}
-      aria-label={`G. STUDIO desktop entrance — ${variation.isAnchor ? 'Anchor Version 03' : `Variation ${variation.id} ${variation.name}`}`}
+      aria-label={`G. STUDIO desktop entrance: ${variation.isAnchor ? 'Anchor Version 03' : `Variation ${variation.id} ${variation.name}`}`}
       className="relative h-full w-full overflow-hidden bg-[#070707] [container-type:inline-size]"
     >
       {/* Untouched workstation photograph environment */}
@@ -199,7 +199,7 @@ export const DesktopStage: React.FC<DesktopStageProps> = ({
             {/* Far-left vertical editorial spine safely outside the vinyl disc */}
             <div className="absolute left-[1.9%] bottom-[10%]">
               <p className="writing-vertical-rl rotate-180 font-mono-index text-[clamp(7px,0.7cqw,10px)] tracking-[0.2em] text-[#736E67] whitespace-nowrap">
-                Independent Visual Artist — Digital Direction
+                Independent Visual Artist, Digital Direction
               </p>
             </div>
 

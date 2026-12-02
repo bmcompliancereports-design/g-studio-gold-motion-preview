@@ -194,7 +194,7 @@ export const ProjectDetailOverlay: React.FC<ProjectDetailOverlayProps> = ({
       ref={overlayRef}
       role="dialog"
       aria-modal="true"
-      aria-label={`${work.index} — ${work.title}`}
+      aria-label={`${work.index} ${work.title}`}
       className="absolute inset-0 z-[65] overflow-hidden"
     >
       {/* Solid dark architectural backdrop */}

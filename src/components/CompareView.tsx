@@ -277,7 +277,7 @@ export const CompareView: React.FC<CompareViewProps> = ({
                       className="bg-[#0B0B0B] text-[#F2EFE9]"
                     >
                       {v.isAnchor
-                        ? `${v.id} ${v.name} — Preserved Anchor`
+                        ? `${v.id} ${v.name}, Preserved Anchor`
                         : v.branchedFrom
                           ? `${v.id} ${v.name} (from ${v.branchedFrom})`
                           : `${v.id} ${v.name}`}

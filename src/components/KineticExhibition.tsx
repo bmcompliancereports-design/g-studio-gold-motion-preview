@@ -2,6 +2,9 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { EXHIBITION_WORKS, ExhibitionWork } from '../data/exhibitionWorks';
 import { FlipOriginRect } from './ProjectDetailOverlay';
 import { directionalBlur } from '../motion/editorial';
+import { FounderTeaser } from '../founder/FounderTeaser';
+import { DoTheMaths } from '../maths/DoTheMaths';
+import { WritingSections } from './reading/WritingSections';
 
 
 
@@ -20,6 +23,9 @@ interface KineticExhibitionProps {
   onRegisterCoverRectGetter: (getter: (workId: string) => FlipOriginRect | null) => void;
   onReplay: () => void;
   onReturnToEntrance: () => void;
+  onOpenFounder: () => void;
+  /** Open a WRITTEN WORD / JOURNAL entry in the reading overlay */
+  onOpenReading: (id: string) => void;
   /** Refs passed down so AwakeningStage Scene 05 entrance can illuminate the stage as one unified system */
   lightRef: React.RefObject<HTMLDivElement | null>;
   headerRef: React.RefObject<HTMLElement | null>;
@@ -29,7 +35,7 @@ interface KineticExhibitionProps {
 
 const TOTAL_WORKS = EXHIBITION_WORKS.length;
 const FOCUS_START = 0.0;
-const FOCUS_END = TOTAL_WORKS - 0.85; // 9.15 — Project 10 sits in upper-middle right as pinned stage releases
+const FOCUS_END = TOTAL_WORKS - 0.85; // 9.15 - Project 10 sits in upper-middle right as pinned stage releases
 
 export const KineticExhibition: React.FC<KineticExhibitionProps> = ({
   scrollHostRef,
@@ -40,6 +46,8 @@ export const KineticExhibition: React.FC<KineticExhibitionProps> = ({
   onRegisterCoverRectGetter,
   onReplay,
   onReturnToEntrance,
+  onOpenFounder,
+  onOpenReading,
   lightRef,
   headerRef,
   stageContentRef,
@@ -268,6 +276,41 @@ export const KineticExhibition: React.FC<KineticExhibitionProps> = ({
     };
   }, [applyProgress, isMobile, reducedMotion, scrollHostRef, syncBaseDimensions]);
 
+  // Header collision guard: when the pinned stage releases, the lower chrome ("Works.", "10 / 10", the
+  // project index) rides up the screen. It dissolves well before it can reach the fixed top-right strip
+  // (Mute / Replay / Settings), so the two can never overlap. Scroll-linked, smoothstep-shaped, never linear.
+  useEffect(() => {
+    const host = scrollHostRef.current;
+    const chrome = chromeBottomRef.current;
+    if (!host || !chrome) return;
+    let frame = 0;
+    const apply = () => {
+      const vh = host.clientHeight || 1;
+      const top = chrome.getBoundingClientRect().top - host.getBoundingClientRect().top;
+      // fully visible while it is in its resting place, gone by the time it is a third of the way up the screen
+      const raw = Math.max(0, Math.min(1, (top - vh * 0.3) / (vh * 0.22)));
+      const t = raw * raw * (3 - 2 * raw);
+      chrome.style.setProperty('--chrome-fade', t.toFixed(3));
+      Array.from(chrome.children).forEach((child) => {
+        (child as HTMLElement).style.visibility = t < 0.02 ? 'hidden' : '';
+      });
+    };
+    const onScroll = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(apply);
+    };
+    apply();
+    host.addEventListener('scroll', onScroll, { passive: true });
+    const ro = new ResizeObserver(onScroll);
+    ro.observe(host);
+    return () => {
+      cancelAnimationFrame(frame);
+      host.removeEventListener('scroll', onScroll);
+      ro.disconnect();
+      chrome.style.removeProperty('--chrome-fade');
+    };
+  }, [scrollHostRef, chromeBottomRef]);
+
   const handleJumpToProject = (index: number) => {
     const host = scrollHostRef.current;
     const runway = runwayRef.current;
@@ -338,7 +381,7 @@ export const KineticExhibition: React.FC<KineticExhibitionProps> = ({
             G<span className="text-[#D43522]">.</span> STUDIO
           </h1>
           <span className="hidden md:inline-block font-mono-index text-[10px] tracking-[0.14em] text-[#6E6A63] pr-40">
-            EXHIBITION · 01—10
+            EXHIBITION · 01 TO 10
           </span>
         </header>
 
@@ -365,7 +408,7 @@ export const KineticExhibition: React.FC<KineticExhibitionProps> = ({
                   }}
                   type="button"
                   onClick={() => handleCoverClick(work, idx)}
-                  aria-label={`${work.index} — ${work.title}`}
+                  aria-label={`${work.index} ${work.title}`}
                   className="group absolute left-0 top-0 block p-0 m-0 border-0 rounded-none bg-transparent text-left cursor-pointer focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#D43522] focus-visible:outline-offset-2 will-change-transform"
                   style={{
                     transformOrigin: 'left top',
@@ -384,7 +427,7 @@ export const KineticExhibition: React.FC<KineticExhibitionProps> = ({
                         imgRefs.current[idx] = el;
                       }}
                       src={work.image}
-                      alt={`${work.index} — ${work.title}`}
+                      alt={`${work.index} ${work.title}`}
                       decoding="async"
                       className="absolute inset-x-0 top-[-3%] block h-[106%] w-full object-cover [transition:scale_900ms_var(--ease-editorial)] group-hover:scale-[1.03] group-focus-visible:scale-[1.03]"
                     />
@@ -398,7 +441,7 @@ export const KineticExhibition: React.FC<KineticExhibitionProps> = ({
         {/* Lower-Left "Works." Label & Lower-Right Compact Active-Project Index */}
         <div
           ref={chromeBottomRef}
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex items-end justify-between px-[5%] md:px-[4%] pb-5 md:pb-7"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex items-end justify-between px-[5%] md:px-[4%] pb-5 md:pb-7 [&>*]:opacity-[var(--chrome-fade,1)]"
         >
           {/* Lower-left restrained "Works." label (scrolls up naturally when pinned stage releases) */}
           <div className="select-none">
@@ -473,10 +516,41 @@ export const KineticExhibition: React.FC<KineticExhibitionProps> = ({
       </div>
 
       {/* =================================================================== */}
+      {/* SCENE 01 — THE MAN BEHIND (founder teaser)                          */}
+      {/* =================================================================== */}
+      <FounderTeaser
+        scrollHostRef={scrollHostRef}
+        isMobile={isMobile}
+        reducedMotion={reducedMotion}
+        viewportHeight={stageViewportHeight}
+        onOpen={onOpenFounder}
+      />
+
+      {/* =================================================================== */}
+      {/* DO THE MATHS — illustrative value calculator                        */}
+      {/* =================================================================== */}
+      <DoTheMaths
+        isMobile={isMobile}
+        reducedMotion={reducedMotion}
+        onLaunchProject={() => {
+          const host = scrollHostRef.current;
+          const next = document.getElementById('launch-a-project');
+          if (host && next) host.scrollTo({ top: next.offsetTop, behavior: reducedMotion ? 'auto' : 'smooth' });
+        }}
+      />
+
+      {/* =================================================================== */}
+      {/* WRITTEN WORD & JOURNAL — curated essays + dated field notes         */}
+      {/* (auto-templated reading overlays via onOpenReading)                 */}
+      {/* =================================================================== */}
+      <WritingSections isMobile={isMobile} onOpenReading={onOpenReading} />
+
+      {/* =================================================================== */}
       {/* NATURAL RELEASE — EDITORIAL STATEMENT & ARCHITECTURAL COLOPHON      */}
       {/* (Rises seamlessly beneath the releasing pinned stage as in REF-V01) */}
       {/* =================================================================== */}
       <section
+        id="launch-a-project"
         aria-label="Studio Statement and Colophon"
         className="relative z-10 w-full bg-[#050505] px-[6%] md:px-[4%] pt-24 md:pt-36 pb-16 md:pb-24"
       >
@@ -484,7 +558,7 @@ export const KineticExhibition: React.FC<KineticExhibitionProps> = ({
           <div className={`grid gap-12 ${isMobile ? 'grid-cols-1' : 'grid-cols-12'}`}>
             <div className={isMobile ? '' : 'col-span-5 col-start-2'}>
               <p className="font-display text-[clamp(1.15rem,1.85cqw,1.65rem)] font-light leading-[1.45] tracking-[-0.02em] text-[#D8D4CC]">
-                Fine-tuned aesthetics and restrained interactive craft—built with
+                Fine-tuned aesthetics and restrained interactive craft, built with
                 architectural rigor, deliberate negative space, and enduring
                 typographic clarity.
               </p>
@@ -505,7 +579,7 @@ export const KineticExhibition: React.FC<KineticExhibitionProps> = ({
                 G<span className="text-[#D43522]">.</span> STUDIO
               </p>
               <p className="mt-2.5 text-[11.5px] text-[#78736B]">
-                Websites are everywhere. Taste isn’t.
+                Templates are everywhere. Taste isn’t.
               </p>
             </div>
 
@@ -516,6 +590,13 @@ export const KineticExhibition: React.FC<KineticExhibitionProps> = ({
                 className="text-[#F2EFE9] hover:text-[#D43522] transition-colors cursor-pointer"
               >
                 Replay sequence
+              </button>
+              <button
+                type="button"
+                onClick={onOpenFounder}
+                className="text-[#F2EFE9] hover:text-[#D43522] transition-colors cursor-pointer"
+              >
+                The man behind
               </button>
               <button
                 type="button"

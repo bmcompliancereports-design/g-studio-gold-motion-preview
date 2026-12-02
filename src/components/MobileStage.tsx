@@ -81,7 +81,7 @@ export const MobileStage: React.FC<MobileStageProps> = ({
   return (
     <main
       ref={stageRef}
-      aria-label={`G. STUDIO mobile entrance — ${variation.isAnchor ? 'Anchor Version 03' : `Variation ${variation.id} ${variation.name}`}`}
+      aria-label={`G. STUDIO mobile entrance: ${variation.isAnchor ? 'Anchor Version 03' : `Variation ${variation.id} ${variation.name}`}`}
       className="relative h-full w-full overflow-hidden bg-[#070707] [container-type:inline-size]"
     >
       {/* Untouched vertical mobile workstation photograph */}

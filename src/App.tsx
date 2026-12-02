@@ -50,8 +50,13 @@ function loadSavedBranches(): VariationRecord[] {
 
 export default function App() {
   // Experience phase: 'entrance' | 'transition' | 'awakening'
-  const [experiencePhase, setExperiencePhase] =
-    useState<ExperiencePhase>('entrance');
+  // Shareable deep links (?reading=<id>) land directly in the exhibition.
+  const [experiencePhase, setExperiencePhase] = useState<ExperiencePhase>(() =>
+    typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).has('reading')
+      ? 'awakening'
+      : 'entrance'
+  );
   const [transitionRunId, setTransitionRunId] = useState<number>(0);
 
   // Separate collapsible settings panel for dev, soundtrack, and studio controls
