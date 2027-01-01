@@ -5,7 +5,7 @@ import { directionalBlur } from '../motion/editorial';
 import { FounderTeaser } from '../founder/FounderTeaser';
 import { DoTheMaths } from '../maths/DoTheMaths';
 import { WritingSections } from './reading/WritingSections';
-
+import { ProvenanceSection } from './ProvenanceSection';
 
 
 export interface SelectedWorkPayload {
@@ -525,7 +525,8 @@ export const KineticExhibition: React.FC<KineticExhibitionProps> = ({
         viewportHeight={stageViewportHeight}
         onOpen={onOpenFounder}
       />
-
+      <ProvenanceSection isMobile={isMobile} />
+      
       {/* =================================================================== */}
       {/* DO THE MATHS — illustrative value calculator                        */}
       {/* =================================================================== */}
