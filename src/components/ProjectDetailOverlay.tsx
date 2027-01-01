@@ -1,6 +1,11 @@
 import gsap from 'gsap';
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ExhibitionWork } from '../data/exhibitionWorks';
+import {
+  ExhibitionWork,
+  GSTUDIO_SERIES_HUBS,
+  ProjectSector,
+  STUDIO_WEB_PROJECTS,
+} from '../data/exhibitionWorks';
 import { EASE_EXIT, EASE_OUT, maskRise } from '../motion/editorial';
 
 export interface FlipOriginRect {
@@ -36,8 +41,14 @@ export const ProjectDetailOverlay: React.FC<ProjectDetailOverlayProps> = ({
   const isClosingRef = useRef<boolean>(false);
 
   const [settled, setSettled] = useState<boolean>(reducedMotion);
+  const [viewMode, setViewMode] = useState<'grid' | 'ledger'>('grid');
+  const [sectorFilter, setSectorFilter] = useState<'All' | ProjectSector>('All');
 
-  // Measure target hero slot relative to overlay container & run shared-element FLIP enter
+  const filteredProjects =
+    sectorFilter === 'All'
+      ? STUDIO_WEB_PROJECTS
+      : STUDIO_WEB_PROJECTS.filter((p) => p.sector === sectorFilter);
+
   useLayoutEffect(() => {
     const overlayEl = overlayRef.current;
     const backdropEl = backdropRef.current;
@@ -64,12 +75,12 @@ export const ProjectDetailOverlay: React.FC<ProjectDetailOverlayProps> = ({
     const endTop = targetBox.top - overlayBox.top;
 
     const topLines = Array.from(topEl.querySelectorAll<HTMLElement>('span, h1, button'));
-    const bodyLines = Array.from(bodyEl.querySelectorAll<HTMLElement>('p, li, button'));
     const flipImg = flipEl.querySelector('img');
 
     gsap.set(backdropEl, { opacity: 0 });
-    gsap.set([topEl, bodyEl], { opacity: 1, y: 0 });
-    gsap.set([...topLines, ...bodyLines], { opacity: 0 });
+    gsap.set(topEl, { opacity: 1, y: 0 });
+    gsap.set(topLines, { opacity: 0 });
+    gsap.set(bodyEl, { opacity: 0, y: 18 });
     gsap.set(flipEl, {
       left: startLeft,
       top: startTop,
@@ -80,32 +91,35 @@ export const ProjectDetailOverlay: React.FC<ProjectDetailOverlayProps> = ({
 
     const tl = gsap.timeline({
       onComplete: () => {
-        // Hand off to the in-flow hero and hide the floating copy for real
-        // (inline opacity would otherwise beat the opacity-0 class and freeze it on screen).
         gsap.set(flipEl, { opacity: 0 });
         setSettled(true);
       },
     });
 
-    tl.to(backdropEl, { opacity: 1, duration: 0.7, ease: EASE_OUT }, 0)
-      .to(
-        flipEl,
-        {
-          left: endLeft,
-          top: endTop,
-          width: targetBox.width,
-          height: targetBox.height,
-          duration: 1.05,
-          ease: EASE_OUT,
-        },
+    tl.to(backdropEl, { opacity: 1, duration: 0.7, ease: EASE_OUT }, 0).to(
+      flipEl,
+      {
+        left: endLeft,
+        top: endTop,
+        width: targetBox.width,
+        height: targetBox.height,
+        duration: 1.05,
+        ease: EASE_OUT,
+      },
+      0
+    );
+    if (flipImg) {
+      tl.fromTo(
+        flipImg,
+        { scale: 1.06 },
+        { scale: 1, duration: 1.3, ease: EASE_OUT, clearProps: 'transform' },
         0
       );
-    if (flipImg) {
-      tl.fromTo(flipImg, { scale: 1.06 }, { scale: 1, duration: 1.3, ease: EASE_OUT, clearProps: 'transform' }, 0);
     }
-    tl.add(maskRise(topLines, { duration: 0.95, stagger: 0.06 }), 0.38).add(
-      maskRise(bodyLines, { duration: 1.05, stagger: 0.035 }),
-      0.5
+    tl.add(maskRise(topLines, { duration: 0.9, stagger: 0.05 }), 0.35).to(
+      bodyEl,
+      { opacity: 1, y: 0, duration: 0.8, ease: EASE_OUT },
+      0.48
     );
 
     return () => {
@@ -134,7 +148,6 @@ export const ProjectDetailOverlay: React.FC<ProjectDetailOverlayProps> = ({
       return;
     }
 
-    // Re-capture current slot position (even if user scrolled inside detail view)
     const overlayBox = overlayEl.getBoundingClientRect();
     const currentSlotBox = slotEl.getBoundingClientRect();
     const liveDest = getLiveOriginRect() ?? originRect;
@@ -144,7 +157,6 @@ export const ProjectDetailOverlay: React.FC<ProjectDetailOverlayProps> = ({
     const destLeft = liveDest.left - overlayBox.left;
     const destTop = liveDest.top - overlayBox.top;
 
-    // Switch back to floating FLIP layer anchored over the current hero rect
     setSettled(false);
     gsap.set(flipEl, {
       left: startLeft,
@@ -160,7 +172,7 @@ export const ProjectDetailOverlay: React.FC<ProjectDetailOverlayProps> = ({
       },
     });
 
-    tl.to([topEl, bodyEl], { opacity: 0, y: -10, duration: 0.32, ease: EASE_EXIT }, 0)
+    tl.to([topEl, bodyEl], { opacity: 0, y: -10, duration: 0.3, ease: EASE_EXIT }, 0)
       .to(
         flipEl,
         {
@@ -168,15 +180,14 @@ export const ProjectDetailOverlay: React.FC<ProjectDetailOverlayProps> = ({
           top: destTop,
           width: liveDest.width,
           height: liveDest.height,
-          duration: 0.85,
+          duration: 0.82,
           ease: EASE_OUT,
         },
         0.12
       )
-      .to(backdropEl, { opacity: 0, duration: 0.6, ease: EASE_OUT }, 0.3);
+      .to(backdropEl, { opacity: 0, duration: 0.55, ease: EASE_OUT }, 0.28);
   }, [getLiveOriginRect, onCloseComplete, originRect, reducedMotion]);
 
-  // Escape closes project detail and restores exact exhibition scroll position
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -189,6 +200,8 @@ export const ProjectDetailOverlay: React.FC<ProjectDetailOverlayProps> = ({
     return () => window.removeEventListener('keydown', onKey, true);
   }, [handleClose]);
 
+  const isReserved = work.kind === 'reserved-vault';
+
   return (
     <div
       ref={overlayRef}
@@ -197,126 +210,292 @@ export const ProjectDetailOverlay: React.FC<ProjectDetailOverlayProps> = ({
       aria-label={`${work.index} ${work.title}`}
       className="absolute inset-0 z-[65] overflow-hidden"
     >
-      {/* Solid dark architectural backdrop */}
-      <div
-        ref={backdropRef}
-        className="absolute inset-0 bg-[#050505]"
-      />
+      <div ref={backdropRef} className="absolute inset-0 bg-[#050505]" />
 
-      {/* Scrollable full-screen project monograph */}
       <div className="relative z-10 h-full w-full overflow-y-auto overflow-x-hidden">
         <div
           className={`mx-auto w-full max-w-[1360px] ${
             isMobile ? 'px-5 pt-5 pb-16' : 'px-[5.5%] pt-6 pb-24'
           }`}
         >
-          {/* Restrained editorial header bar */}
           <div
             ref={chromeTopRef}
-            className="flex items-baseline justify-between gap-4 pb-6 md:pb-8 border-b border-[#F2EFE9]/10"
+            className="flex items-baseline justify-between gap-4 pb-6 md:pb-8 border-b border-[#F2EFE9]/14"
           >
             <div className="flex items-baseline gap-4 min-w-0">
-              <span className="font-mono-index text-[11px] tracking-[0.14em] text-[#D43522] shrink-0">
+              <span className="font-mono-index text-[11px] tracking-[0.14em] text-[#DB2E29] shrink-0">
                 {work.index} / 10
               </span>
               <h1 className="font-display text-[clamp(1.3rem,2.6cqw,2.2rem)] font-light tracking-[-0.03em] text-[#F2EFE9] truncate">
                 {work.title}
               </h1>
+              {work.statusTag && !isMobile && (
+                <span className="font-mono-index text-[10px] tracking-[0.14em] text-[#BDBCBA] border border-[#F2EFE9]/14 px-2 py-0.5 shrink-0">
+                  {work.statusTag}
+                </span>
+              )}
             </div>
 
             <button
               type="button"
               onClick={handleClose}
-              className="font-mono-index text-[10.5px] tracking-[0.14em] text-[#C8C3BC] hover:text-[#D43522] transition-colors shrink-0 cursor-pointer"
+              className="font-mono-index text-[10.5px] tracking-[0.14em] text-[#C8C3BC] hover:text-[#DB2E29] transition-colors shrink-0 cursor-pointer"
             >
-              Close
+              Close [ESC]
             </button>
           </div>
 
-          {/* Target 16:9 Hero Frame (exact FLIP destination) */}
-          <div className="mt-6 md:mt-10 w-full">
+          <div className="mt-6 md:mt-8 w-full">
             <div
               ref={heroSlotRef}
-              className="relative w-full aspect-video overflow-hidden bg-[#0A0A0A]"
+              className={`relative w-full overflow-hidden bg-[#0A0A0A] border border-[#F2EFE9]/14 ${
+                isReserved ? 'aspect-[21/7]' : 'aspect-[21/9]'
+              }`}
             >
               <img
                 src={work.image}
                 alt={work.title}
                 className={`h-full w-full object-cover transition-opacity duration-75 ${
-                  settled ? 'opacity-100' : 'opacity-0'
+                  settled ? (isReserved ? 'opacity-25 grayscale' : 'opacity-85') : 'opacity-0'
                 }`}
               />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#050505] via-[#050505]/30 to-transparent" />
+              <div className="absolute bottom-4 left-5 right-5 flex items-end justify-between gap-4">
+                <p className="font-serif-editorial italic text-[clamp(1.25rem,2.2vw,2rem)] leading-[1.15] text-[#F2EFE9] max-w-[38ch]">
+                  {work.statement}
+                </p>
+                {work.statusTag && (
+                  <span className="font-mono-index text-[10px] tracking-[0.14em] text-[#DB2E29] shrink-0">
+                    {work.statusTag}
+                  </span>
+                )}
+              </div>
             </div>
           </div>
 
-          {/* Minimal Editorial Monograph Specification */}
-          <div
-            ref={editorialBodyRef}
-            className={`mt-10 md:mt-14 grid gap-10 ${
-              isMobile ? 'grid-cols-1' : 'grid-cols-12'
-            }`}
-          >
-            <div className={isMobile ? '' : 'col-span-7'}>
-              <p className="font-serif-editorial italic text-[clamp(1.5rem,2.7cqw,2.45rem)] leading-[1.18] tracking-[-0.015em] text-[#F2EFE9]">
-                {work.statement}
-              </p>
-              <p className="mt-6 text-[14px] md:text-[15px] leading-[1.7] text-[#9A958D] max-w-[56ch]">
-                {work.summary}
-              </p>
-            </div>
+          <div ref={editorialBodyRef} className="mt-10 md:mt-12">
+            {work.kind === 'websites-hub' && (
+              <div>
+                <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-[#F2EFE9]/14">
+                  <div className="flex flex-wrap items-center gap-2">
+                    {(['All', 'Commercial', 'Hospitality', 'Civic / LGU'] as const).map((sec) => {
+                      const active = sectorFilter === sec;
+                      return (
+                        <button
+                          key={sec}
+                          type="button"
+                          onClick={() => setSectorFilter(sec)}
+                          className={`font-mono-index text-[10.5px] tracking-[0.14em] uppercase px-3 py-1.5 border transition-colors cursor-pointer ${
+                            active
+                              ? 'border-[#DB2E29] text-[#F2EFE9] bg-[#DB2E29]/15'
+                              : 'border-[#F2EFE9]/14 text-[#BDBCBA] hover:text-[#F2EFE9]'
+                          }`}
+                        >
+                          {sec}
+                        </button>
+                      );
+                    })}
+                  </div>
 
-            <div
-              className={`${
-                isMobile ? 'pt-6 border-t border-[#F2EFE9]/10' : 'col-span-4 col-start-9'
-              } space-y-6`}
-            >
-              <div className="grid grid-cols-2 gap-4 border-t border-[#F2EFE9]/10 pt-4">
-                <div>
-                  <p className="font-mono-index text-[9.5px] tracking-[0.14em] text-[#6D6962]">
-                    DISCIPLINE
-                  </p>
-                  <p className="mt-1.5 text-[12.5px] text-[#DEDAD2]">
-                    {work.discipline}
-                  </p>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setViewMode('grid')}
+                      className={`font-mono-index text-[10.5px] tracking-[0.14em] uppercase px-3 py-1.5 border cursor-pointer ${
+                        viewMode === 'grid'
+                          ? 'border-[#F2EFE9] text-[#F2EFE9]'
+                          : 'border-[#F2EFE9]/14 text-[#6E6A64] hover:text-[#F2EFE9]'
+                      }`}
+                    >
+                      Grid
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setViewMode('ledger')}
+                      className={`font-mono-index text-[10.5px] tracking-[0.14em] uppercase px-3 py-1.5 border cursor-pointer ${
+                        viewMode === 'ledger'
+                          ? 'border-[#F2EFE9] text-[#F2EFE9]'
+                          : 'border-[#F2EFE9]/14 text-[#6E6A64] hover:text-[#F2EFE9]'
+                      }`}
+                    >
+                      Ledger
+                    </button>
+                  </div>
                 </div>
-                <div>
-                  <p className="font-mono-index text-[9.5px] tracking-[0.14em] text-[#6D6962]">
-                    YEAR / ORIGIN
-                  </p>
-                  <p className="mt-1.5 text-[12.5px] text-[#DEDAD2]">
-                    {work.year} · {work.location}
-                  </p>
-                </div>
+
+                {viewMode === 'grid' ? (
+                  <div className={`mt-8 grid gap-6 ${isMobile ? 'grid-cols-1' : 'grid-cols-2'}`}>
+                    {filteredProjects.map((proj) => (
+                      <article
+                        key={proj.id}
+                        className="border border-[#F2EFE9]/14 bg-[#0D0D0D] overflow-hidden flex flex-col"
+                      >
+                        <div className="aspect-video w-full overflow-hidden bg-[#050505]">
+                          <img
+                            src={proj.image}
+                            alt={proj.title}
+                            className="h-full w-full object-cover"
+                            loading="lazy"
+                          />
+                        </div>
+                        <div className="p-5 flex-1 flex flex-col justify-between gap-4">
+                          <div>
+                            <div className="flex items-center justify-between gap-2 font-mono-index text-[10px] tracking-[0.14em] text-[#BDBCBA]">
+                              <span>
+                                <span className="text-[#DB2E29]">{proj.index}</span> · {proj.sector.toUpperCase()}
+                              </span>
+                              <span>{proj.year}</span>
+                            </div>
+                            <h2 className="mt-2 font-display text-[20px] font-light tracking-[-0.02em] text-[#F2EFE9]">
+                              {proj.title}
+                            </h2>
+                            <p className="mt-1.5 text-[13.5px] leading-[1.55] text-[#DEDAD2]">
+                              {proj.outcome}
+                            </p>
+                          </div>
+                          <div className="pt-3 border-t border-[#F2EFE9]/10 flex flex-wrap gap-2">
+                            {proj.deliverables.map((tag) => (
+                              <span
+                                key={tag}
+                                className="font-mono-index text-[9.5px] tracking-[0.12em] text-[#96918A]"
+                              >
+                                {tag}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="mt-6 border-t border-[#F2EFE9]/14">
+                    {filteredProjects.map((proj) => (
+                      <div
+                        key={proj.id}
+                        className={`py-4 border-b border-[#F2EFE9]/14 grid gap-3 items-baseline ${
+                          isMobile ? 'grid-cols-1' : 'grid-cols-12'
+                        }`}
+                      >
+                        <span className="font-mono-index text-[11px] text-[#DB2E29] md:col-span-1">
+                          {proj.index}
+                        </span>
+                        <span className="font-display text-[17px] text-[#F2EFE9] md:col-span-3">
+                          {proj.title}
+                        </span>
+                        <span className="font-mono-index text-[10.5px] tracking-[0.12em] text-[#BDBCBA] uppercase md:col-span-2">
+                          {proj.sector}
+                        </span>
+                        <span className="text-[13px] text-[#9A958D] md:col-span-5">
+                          {proj.outcome}
+                        </span>
+                        <span className="font-mono-index text-[11px] text-[#6E6A64] md:col-span-1 md:text-right">
+                          {proj.year}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
+            )}
 
-              <div className="border-t border-[#F2EFE9]/10 pt-4">
-                <p className="font-mono-index text-[9.5px] tracking-[0.14em] text-[#6D6962]">
-                  SCOPE
+            {work.kind === 'series-hub' && (
+              <div className="space-y-6">
+                {GSTUDIO_SERIES_HUBS.map((edition) => {
+                  const isLive = edition.status === 'LIVE';
+                  return (
+                    <div
+                      key={edition.index}
+                      className={`p-6 md:p-7 border ${
+                        isLive
+                          ? 'border-[#DB2E29]/60 bg-[#0D0D0D]'
+                          : 'border-[#F2EFE9]/14 bg-[#070707]'
+                      }`}
+                    >
+                      <div className="flex flex-wrap items-baseline justify-between gap-4">
+                        <div className="flex items-baseline gap-4">
+                          <span className="font-mono-index text-[11px] tracking-[0.14em] text-[#DB2E29]">
+                            SERIES {edition.index}
+                          </span>
+                          <h2 className="font-display text-[24px] md:text-[28px] font-light tracking-[-0.02em] text-[#F2EFE9]">
+                            {edition.name}
+                          </h2>
+                          <span className="font-mono-index text-[10.5px] tracking-[0.12em] text-[#BDBCBA] uppercase">
+                            {edition.category}
+                          </span>
+                        </div>
+                        <span
+                          className={`font-mono-index text-[10px] tracking-[0.14em] px-2.5 py-1 border ${
+                            isLive
+                              ? 'border-[#DB2E29] text-[#DB2E29]'
+                              : 'border-[#F2EFE9]/14 text-[#6E6A64]'
+                          }`}
+                        >
+                          {edition.status}
+                        </span>
+                      </div>
+
+                      <p className="mt-3 text-[14px] leading-[1.65] text-[#BDBCBA] max-w-[65ch]">
+                        {edition.description}
+                      </p>
+
+                      {edition.highlights && (
+                        <div className="mt-4 flex flex-wrap gap-2">
+                          {edition.highlights.map((suite) => (
+                            <span
+                              key={suite}
+                              className="font-mono-index text-[10px] tracking-[0.1em] text-[#DEDAD2] border border-[#F2EFE9]/14 px-2.5 py-1"
+                            >
+                              {suite}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+
+                      {edition.liveUrl && (
+                        <div className="mt-5">
+                          <a
+                            href={edition.liveUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-block font-mono-index text-[11px] tracking-[0.14em] uppercase px-4 py-2 border border-[#DB2E29] text-[#F2EFE9] hover:bg-[#DB2E29] transition-colors"
+                          >
+                            Open {edition.name} Hub ↗
+                          </a>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {isReserved && (
+              <div className="border border-[#F2EFE9]/14 bg-[#0A0A0A] p-8 md:p-12">
+                <p className="font-mono-index text-[11px] tracking-[0.16em] text-[#DB2E29] uppercase">
+                  EXHIBIT {work.index} · ARCHIVAL VAULT
                 </p>
-                <ul className="mt-2 space-y-1">
-                  {work.deliverables.map((item) => (
-                    <li key={item} className="text-[12.5px] text-[#B8B3AB]">
-                      {item}
-                    </li>
-                  ))}
-                </ul>
+                <h2 className="mt-3 font-display text-[26px] md:text-[34px] font-light tracking-[-0.02em] text-[#F2EFE9]">
+                  {work.statement}
+                </h2>
+                <p className="mt-4 text-[14.5px] leading-[1.7] text-[#BDBCBA] max-w-[58ch]">
+                  {work.summary}
+                </p>
               </div>
+            )}
 
-              <div className="pt-4">
-                <button
-                  type="button"
-                  onClick={handleClose}
-                  className="font-mono-index text-[10.5px] tracking-[0.14em] text-[#F2EFE9] hover:text-[#D43522] transition-colors cursor-pointer"
-                >
-                  ← Return to Works
-                </button>
-              </div>
+            <div className="mt-10 pt-6 border-t border-[#F2EFE9]/14">
+              <button
+                type="button"
+                onClick={handleClose}
+                className="font-mono-index text-[11px] tracking-[0.14em] uppercase text-[#F2EFE9] hover:text-[#DB2E29] transition-colors cursor-pointer"
+              >
+                ← Return to Exhibition
+              </button>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Shared-Element FLIP Transition Layer (renders sharp 16:9 image gliding between stack and hero) */}
       <div
         ref={flipMediaRef}
         aria-hidden="true"
@@ -324,11 +503,7 @@ export const ProjectDetailOverlay: React.FC<ProjectDetailOverlayProps> = ({
           settled ? 'opacity-0' : 'opacity-100'
         }`}
       >
-        <img
-          src={work.image}
-          alt=""
-          className="h-full w-full object-cover"
-        />
+        <img src={work.image} alt="" className="h-full w-full object-cover" />
       </div>
     </div>
   );
