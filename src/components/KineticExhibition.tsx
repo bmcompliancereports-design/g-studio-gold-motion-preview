@@ -5,7 +5,7 @@ import { directionalBlur } from '../motion/editorial';
 import { FounderTeaser } from '../founder/FounderTeaser';
 import { DoTheMaths } from '../maths/DoTheMaths';
 import { WritingSections } from './reading/WritingSections';
-
+import { ProvenanceSection } from './ProvenanceSection';
 
 
 export interface SelectedWorkPayload {
@@ -359,7 +359,7 @@ export const KineticExhibition: React.FC<KineticExhibitionProps> = ({
         ref={pinStageRef}
         aria-label="G. STUDIO Selected Works Exhibition"
         className="sticky top-0 w-full overflow-hidden bg-[#050505]"
-        style={{ height: stageViewportHeight > 0 ? `${stageViewportHeight}px` : '100dvh' }}
+        style={{ height: stageViewportHeight > 0 ? `${stageViewportHeight}px` : '100svh' }}
       >
         {/* Subtle overhead gallery illumination */}
         <div
@@ -375,7 +375,7 @@ export const KineticExhibition: React.FC<KineticExhibitionProps> = ({
         {/* Restrained Editorial Top Bar */}
         <header
           ref={headerRef}
-          className="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-baseline justify-between px-[5%] md:px-[4%] pt-4 md:pt-5"
+          className="gs-exhibition-chrome-safe pointer-events-none absolute inset-x-0 top-0 z-30 flex items-baseline justify-between px-[5%] md:px-[4%] pt-4 md:pt-5"
         >
           <h1 className="studio-wordmark studio-gallery-mark text-[#F2EFE9]">
             G<span className="text-[#D43522]">.</span> STUDIO
@@ -441,7 +441,7 @@ export const KineticExhibition: React.FC<KineticExhibitionProps> = ({
         {/* Lower-Left "Works." Label & Lower-Right Compact Active-Project Index */}
         <div
           ref={chromeBottomRef}
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex items-end justify-between px-[5%] md:px-[4%] pb-5 md:pb-7 [&>*]:opacity-[var(--chrome-fade,1)]"
+          className="gs-exhibition-chrome-safe pointer-events-none absolute inset-x-0 bottom-0 z-30 flex items-end justify-between px-[5%] md:px-[4%] pb-5 md:pb-7 [&>*]:opacity-[var(--chrome-fade,1)]"
         >
           {/* Lower-left restrained "Works." label (scrolls up naturally when pinned stage releases) */}
           <div className="select-none">
@@ -525,7 +525,8 @@ export const KineticExhibition: React.FC<KineticExhibitionProps> = ({
         viewportHeight={stageViewportHeight}
         onOpen={onOpenFounder}
       />
-
+      <ProvenanceSection isMobile={isMobile} />
+      
       {/* =================================================================== */}
       {/* DO THE MATHS — illustrative value calculator                        */}
       {/* =================================================================== */}

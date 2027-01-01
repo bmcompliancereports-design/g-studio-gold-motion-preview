@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
-import { FilmGrainOverlay } from '../FilmGrainOverlay';
 import { EASE_OUT } from '../../motion/editorial';
 import { ContentEntry } from '../../content/types';
 import { entryNumber, formatDate, readingTime } from '../../content/engine';
@@ -25,12 +24,6 @@ interface ReadingOverlayProps {
 
 const MONO = 'font-mono-index text-[10px] tracking-[0.16em]';
 
-/**
- * Full-screen reading experience. The layout template is chosen automatically
- * from the entry's slug (see content/engine), so uploaded photos + text get
- * art-directed presentation without any manual styling:
- * plate · split · fullbleed · column · bands.
- */
 export const ReadingOverlay: React.FC<ReadingOverlayProps> = ({
   entry,
   onClose,
@@ -43,42 +36,37 @@ export const ReadingOverlay: React.FC<ReadingOverlayProps> = ({
   const photoSrc = overrides[entry.id] ?? entry.photo;
   const num = entryNumber(entry);
 
-  const metaLeft = entry.kind === 'article' ? 'ARTICLE' : 'JOURNAL';
+  const metaLeft = entry.kind === 'article' ? 'ARTICLE' : 'FIELD NOTE';
   const metaRight =
-    entry.kind === 'article'
-      ? `${readingTime(entry.body)} READ`
-      : formatDate(entry.date);
+    entry.kind === 'article' ? `${readingTime(entry.body)} READ` : formatDate(entry.date);
 
-  // Every entry opens at the top
   useEffect(() => {
     if (rootRef.current) rootRef.current.scrollTop = 0;
   }, [entry.id]);
 
-  // Entrance: backdrop fade, masked title rise, staggered body — site ease family
   useEffect(() => {
     if (reducedMotion) return;
     const root = rootRef.current;
     if (!root) return;
     const ctx = gsap.context(() => {
       const tl = gsap.timeline();
-      tl.fromTo(root, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: EASE_OUT }, 0);
+      tl.fromTo(root, { opacity: 0 }, { opacity: 1, duration: 0.45, ease: EASE_OUT }, 0);
       tl.fromTo(
         gsap.utils.toArray<HTMLElement>('[data-rise]', root),
         { yPercent: 108, opacity: 0 },
-        { yPercent: 0, opacity: 1, duration: 1.05, ease: EASE_OUT, stagger: 0.09, clearProps: 'transform' },
-        0.08
+        { yPercent: 0, opacity: 1, duration: 0.95, ease: EASE_OUT, stagger: 0.08, clearProps: 'transform' },
+        0.06
       );
       tl.fromTo(
         gsap.utils.toArray<HTMLElement>('[data-fade]', root),
-        { y: 16, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.85, ease: EASE_OUT, stagger: 0.05, clearProps: 'transform' },
-        0.4
+        { y: 14, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.75, ease: EASE_OUT, stagger: 0.04, clearProps: 'transform' },
+        0.32
       );
     }, root);
     return () => ctx.revert();
   }, [entry.id, reducedMotion]);
 
-  // Escape closes
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -93,7 +81,7 @@ export const ReadingOverlay: React.FC<ReadingOverlayProps> = ({
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2200);
     } catch {
-      /* clipboard unavailable — silently ignore */
+      /* clipboard unavailable */
     }
   };
 
@@ -102,11 +90,10 @@ export const ReadingOverlay: React.FC<ReadingOverlayProps> = ({
     try {
       window.localStorage.setItem(PHOTO_KEY, JSON.stringify(next));
     } catch {
-      /* storage full or unavailable: override applies for this visit only */
+      /* storage unavailable */
     }
   };
 
-  // One click opens the picker; the new photo replaces this entry's picture (stored per-device)
   const onPhotoFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
     e.target.value = '';
@@ -134,7 +121,6 @@ export const ReadingOverlay: React.FC<ReadingOverlayProps> = ({
     persistOverrides(next);
   };
 
-  // IG story card: photo + title + excerpt + QR, shared via the system sheet (or downloaded)
   const shareIG = async () => {
     const url = `${window.location.origin}${window.location.pathname}?reading=${entry.id}`;
     try {
@@ -148,7 +134,7 @@ export const ReadingOverlay: React.FC<ReadingOverlayProps> = ({
       try {
         await navigator.clipboard.writeText(url);
       } catch {
-        /* clipboard unavailable */
+        /* ignore */
       }
       if (navigator.canShare?.({ files: [file] })) {
         await navigator.share({ files: [file], title: entry.title, text: entry.deck ?? entry.title });
@@ -167,119 +153,8 @@ export const ReadingOverlay: React.FC<ReadingOverlayProps> = ({
     window.setTimeout(() => setShareState('idle'), 3200);
   };
 
-  const titleBlock = (overPhoto = false) => (
-    <div>
-      <div className={`${MONO} flex flex-wrap items-baseline gap-x-4 gap-y-1`}>
-        <span className="text-[#D43522]">
-          {metaLeft} {num}
-        </span>
-        <span className={overPhoto ? 'text-white/70' : 'text-[#6E6A63]'}>{metaRight}</span>
-      </div>
-      <div className="mt-4 overflow-hidden pb-[0.06em]">
-        <h1
-          data-rise
-          className={`font-display font-light leading-[0.95] tracking-[-0.04em] text-[clamp(2.4rem,7cqw,5.4rem)] ${
-            overPhoto ? 'text-[#F4F0E8]' : 'text-[#F2EFE9]'
-          }`}
-        >
-          {entry.title}
-        </h1>
-      </div>
-      {entry.deck && (
-        <p
-          data-fade
-          className={`mt-5 max-w-[46ch] font-serif-editorial italic text-[clamp(1.05rem,1.7cqw,1.5rem)] leading-[1.35] ${
-            overPhoto ? 'text-white/85' : 'text-[#BDB8B0]'
-          }`}
-        >
-          {entry.deck}
-        </p>
-      )}
-    </div>
-  );
-
-  /**
-   * The exhibit mounting — the photo presented like a gallery print:
-   * a matte-board frame with the wall label (title · photographer · licence)
-   * beneath. Local overrides (LAGAY NG LARAWAN) mount inside the same matte
-   * so a swapped photo still reads as part of the show.
-   */
-  const exhibit = () =>
-    photoSrc ? (
-      <div data-fade className="w-full">
-        <ExhibitPhoto
-          src={photoSrc}
-          alt={entry.photoAlt ?? entry.title}
-          workTitle={entry.title}
-          caption={
-            overrides[entry.id]
-              ? 'Sariling larawan ang nakamont \u00b7 pindutin ang \u201cBALIKIN\u201d sa itaas para mabalik ang orihinal.'
-              : entry.photoCaption
-          }
-          fit={overrides[entry.id] ? 'cover' : 'fit'}
-          maxH="max-h-[58vh]"
-        />
-      </div>
-    ) : null;
-
-  const bodyBlock = (
-    <div className="space-y-6 md:space-y-7">
-      {entry.body.map((p, i) => (
-        <p
-          key={i}
-          data-fade
-          className={`font-display font-light text-[clamp(16px,1.25cqw,19px)] leading-[1.72] tracking-[0.002em] text-[#D8D4CC]${
-            i === 0
-              ? ' first-letter:float-left first-letter:mr-3 first-letter:font-serif-editorial first-letter:text-[4.6em] first-letter:leading-[0.84] first-letter:text-[#D43522]'
-              : ''
-          }`}
-        >
-          {p}
-        </p>
-      ))}
-    </div>
-  );
-
-  /**
-   * Desktop: the mounted photograph lives on ONE side of the wall (sticky as
-   * you read), the text on the other — the side alternates per entry so the
-   * stream keeps its rhythm. Mobile: vertical — title, mount, body.
-   */
   const numInt = parseInt(num, 10) || 0;
   const photoLeft = numInt % 2 === 1;
-  const layout = (
-    <div className="mx-auto grid w-full max-w-[1360px] grid-cols-1 gap-10 px-[6%] pt-12 pb-16 md:grid-cols-12 md:gap-x-14 md:gap-y-14 md:px-[5.5%] md:pt-[10vh] md:pb-24">
-      <header
-        className={
-          photoLeft
-            ? 'md:col-span-6 md:col-start-7 md:row-start-1'
-            : 'md:col-span-6 md:col-start-1 md:row-start-1'
-        }
-      >
-        {titleBlock()}
-      </header>
-      {photoSrc && (
-        <div
-          className={
-            photoLeft
-              ? 'md:col-span-5 md:col-start-1 md:row-start-1 md:row-span-2'
-              : 'md:col-span-5 md:col-start-8 md:row-start-1 md:row-span-2'
-          }
-        >
-          <div className="md:sticky md:top-[10vh]">{exhibit()}</div>
-        </div>
-      )}
-      <div
-        className={
-          photoLeft
-            ? 'md:col-span-6 md:col-start-7 md:row-start-2'
-            : 'md:col-span-6 md:col-start-1 md:row-start-2'
-        }
-      >
-        {bodyBlock}
-      </div>
-    </div>
-  );
 
   return (
     <div
@@ -287,15 +162,20 @@ export const ReadingOverlay: React.FC<ReadingOverlayProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label={entry.title}
-      className="absolute inset-0 z-[70] overflow-y-auto overflow-x-hidden bg-[#070707] text-[#F2EFE9] [container-type:inline-size]"
+      className="gs-reader-alabaster absolute inset-0 z-[70] overflow-y-auto overflow-x-hidden bg-[#F1EDE5] text-[#050505] [container-type:inline-size]"
     >
+      {/* 2px Vermilion CSS scroll-driven reading progress bar */}
+      <div className="sticky top-0 z-30 h-[2px] w-full bg-[#050505]/10">
+        <div className="gs-scroll-progress-x h-full w-full bg-[#DB2E29]" />
+      </div>
+
       {/* Sticky utility bar */}
-      <div className="sticky top-0 z-20 flex items-center justify-between gap-4 bg-gradient-to-b from-[#070707] via-[#070707]/85 to-transparent px-[5%] pt-4 pb-8 md:px-[4%]">
-        <span className={`${MONO} text-[#6E6A63]`}>
-          G. STUDIO · {entry.kind === 'article' ? 'WRITING' : 'JOURNAL'}
+      <div className="sticky top-[2px] z-20 flex flex-wrap items-center justify-between gap-4 border-b border-[#050505]/12 bg-[#F1EDE5]/95 backdrop-blur-sm px-[5%] py-3.5 md:px-[4%]">
+        <span className={`${MONO} text-[#57504A]`}>
+          G. STUDIO · {entry.kind === 'article' ? 'WRITTEN WORD' : 'FIELD NOTES'}
         </span>
-        <div className="flex items-center gap-5">
-          <label className={`${MONO} cursor-pointer text-[#96918A] transition-colors duration-500 hover:text-[#F2EFE9]`}>
+        <div className="flex flex-wrap items-center gap-4 md:gap-5">
+          <label className={`${MONO} cursor-pointer text-[#57504A] transition-colors hover:text-[#050505]`}>
             {overrides[entry.id] ? 'PALITAN ✎' : 'LAGAY NG LARAWAN ✎'}
             <input type="file" accept="image/*" className="sr-only" onChange={onPhotoFile} />
           </label>
@@ -303,7 +183,7 @@ export const ReadingOverlay: React.FC<ReadingOverlayProps> = ({
             <button
               type="button"
               onClick={restorePhoto}
-              className={`${MONO} cursor-pointer text-[#96918A] transition-colors duration-500 hover:text-[#F2EFE9]`}
+              className={`${MONO} cursor-pointer text-[#57504A] transition-colors hover:text-[#050505]`}
             >
               BALIKIN
             </button>
@@ -311,20 +191,20 @@ export const ReadingOverlay: React.FC<ReadingOverlayProps> = ({
           <button
             type="button"
             onClick={shareIG}
-            className={`${MONO} cursor-pointer text-[#96918A] transition-colors duration-500 hover:text-[#F2EFE9]`}
+            className={`${MONO} cursor-pointer text-[#57504A] transition-colors hover:text-[#050505]`}
           >
             {shareState === 'shared'
               ? 'NA-SHARE ✓'
               : shareState === 'saved'
                 ? 'NA-SAVE ✓ · LINK NA-COPY'
                 : shareState === 'err'
-                  ? 'BUMIGO · SUBUKAN MULKI'
+                  ? 'BUMIGO · SUBUKAN MULI'
                   : 'IG STORY ↗'}
           </button>
           <button
             type="button"
             onClick={copyLink}
-            className={`${MONO} cursor-pointer text-[#96918A] transition-colors duration-500 hover:text-[#F2EFE9]`}
+            className={`${MONO} cursor-pointer text-[#57504A] transition-colors hover:text-[#050505]`}
           >
             {copied ? 'COPIED ✓' : 'COPY LINK'}
           </button>
@@ -332,26 +212,103 @@ export const ReadingOverlay: React.FC<ReadingOverlayProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close reading view"
-            className={`${MONO} cursor-pointer text-[#D43522] transition-colors duration-500 hover:text-[#F2EFE9]`}
+            className={`${MONO} cursor-pointer text-[#DB2E29] transition-colors hover:text-[#050505]`}
           >
             CLOSE ✕
           </button>
         </div>
       </div>
 
-      {layout}
+      <div className="mx-auto grid w-full max-w-[1360px] grid-cols-1 gap-10 px-[6%] pt-10 pb-16 md:grid-cols-12 md:gap-x-14 md:gap-y-12 md:px-[5.5%] md:pt-[8vh] md:pb-24">
+        <header
+          className={
+            photoLeft
+              ? 'md:col-span-6 md:col-start-7 md:row-start-1'
+              : 'md:col-span-6 md:col-start-1 md:row-start-1'
+          }
+        >
+          <div className={`${MONO} flex flex-wrap items-baseline gap-x-4 gap-y-1`}>
+            <span className="text-[#DB2E29]">
+              {metaLeft} {num}
+            </span>
+            <span className="text-[#57504A]">{metaRight}</span>
+          </div>
+          <div className="mt-4 overflow-hidden pb-[0.06em]">
+            <h1
+              data-rise
+              className="font-display font-light leading-[0.96] tracking-[-0.04em] text-[clamp(2.2rem,6cqw,4.6rem)] text-[#050505]"
+            >
+              {entry.title}
+            </h1>
+          </div>
+          {entry.deck && (
+            <p
+              data-fade
+              className="mt-5 max-w-[46ch] font-serif-editorial italic text-[clamp(1.1rem,1.7cqw,1.5rem)] leading-[1.35] text-[#3F3A36]"
+            >
+              {entry.deck}
+            </p>
+          )}
+        </header>
 
-      {/* Colophon */}
-      <footer className="border-t border-[#F2EFE9]/10 px-[6%] py-10 md:px-[5.5%]">
+        {photoSrc && (
+          <div
+            className={
+              photoLeft
+                ? 'md:col-span-5 md:col-start-1 md:row-start-1 md:row-span-2'
+                : 'md:col-span-5 md:col-start-8 md:row-start-1 md:row-span-2'
+            }
+          >
+            <div className="md:sticky md:top-[10vh] bg-[#070707] p-4 md:p-5 border border-[#050505]/15">
+              <ExhibitPhoto
+                src={photoSrc}
+                alt={entry.photoAlt ?? entry.title}
+                workTitle={entry.title}
+                caption={
+                  overrides[entry.id]
+                    ? 'Sariling larawan ang nakamont · pindutin ang “BALIKIN” sa itaas para mabalik ang orihinal.'
+                    : entry.photoCaption
+                }
+                fit={overrides[entry.id] ? 'cover' : 'fit'}
+                maxH="max-h-[54vh]"
+              />
+            </div>
+          </div>
+        )}
+
+        <div
+          className={
+            photoLeft
+              ? 'md:col-span-6 md:col-start-7 md:row-start-2'
+              : 'md:col-span-6 md:col-start-1 md:row-start-2'
+          }
+        >
+          <div className="gs-essay-prose space-y-6 md:space-y-7 max-w-[65ch]">
+            {entry.body.map((p, i) => (
+              <p
+                key={i}
+                data-fade
+                className={`font-serif-editorial text-[clamp(18px,1.45cqw,21px)] leading-[1.72] text-[#141210]${
+                  i === 0
+                    ? ' first-letter:float-left first-letter:mr-3 first-letter:font-serif-editorial first-letter:text-[4.4em] first-letter:leading-[0.82] first-letter:text-[#DB2E29]'
+                    : ''
+                }`}
+              >
+                {p}
+              </p>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <footer className="border-t border-[#050505]/12 px-[6%] py-10 md:px-[5.5%]">
         <div className="mx-auto flex w-full max-w-[1360px] flex-col gap-3 sm:flex-row sm:items-baseline sm:justify-between">
-          <p className={`${MONO} text-[#6E6A63]`}>
-            G. STUDIO · {entry.kind === 'article' ? 'WRITTEN WORD' : 'JOURNAL'} · PLATE {num}
+          <p className={`${MONO} text-[#57504A]`}>
+            G. STUDIO · {entry.kind === 'article' ? 'WRITTEN WORD' : 'FIELD NOTES'} · PLATE {num}
           </p>
-          <p className={`${MONO} text-[#6E6A63]`}>INDEPENDENT VISUAL PRACTICE</p>
+          <p className={`${MONO} text-[#57504A]`}>INDEPENDENT VISUAL PRACTICE</p>
         </div>
       </footer>
-
-      <FilmGrainOverlay />
     </div>
   );
 };
