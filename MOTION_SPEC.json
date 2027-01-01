@@ -1,0 +1,170 @@
+{
+  "meta": {
+    "project": "G. Studio Portfolio Overhaul",
+    "targetUrl": "https://g-studio-gold-motion-preview.vercel.app/",
+    "specVersion": "2.0.0",
+    "date": "2027-01-01",
+    "philosophy": "Retain museum-plate restraint; offload simple rails to CSS Scroll-Driven Animations; reserve GSAP 3.15 for portals, SplitText, and scrubbed apertures."
+  },
+  "stack": {
+    "gsap": {
+      "version": ">=3.15.0",
+      "license": "100% free via Webflow (includes ScrollTrigger, SplitText, Flip, Observer, ScrollSmoother)",
+      "plugins": ["ScrollTrigger", "SplitText", "Flip", "Observer"]
+    },
+    "smoothScroll": {
+      "library": "lenis",
+      "version": ">=1.3.32",
+      "enabledMediaQuery": "(pointer: fine) and (prefers-reduced-motion: no-preference)",
+      "config": {
+        "autoRaf": false,
+        "lerp": 0.1,
+        "smoothWheel": true,
+        "respectReducedMotion": true
+      },
+      "syncRule": "NEVER run autoRaf: true with gsap.ticker. Wire lenis.on('scroll', ScrollTrigger.update), gsap.ticker.add((t) => lenis.raf(t * 1000)), and gsap.ticker.lagSmoothing(0)."
+    },
+    "cssScrollDriven": {
+      "featureGate": "@supports (animation-timeline: scroll())",
+      "declarationRule": "Always declare animation-timeline AFTER the animation shorthand.",
+      "fallback": "Static visible state or lightweight IntersectionObserver class toggle."
+    }
+  },
+  "easings": {
+    "editorialSnap": "power3.out",
+    "portalMorph": "power2.inOut",
+    "curtainWipe": "expo.inOut",
+    "subtleSettle": "power2.out"
+  },
+  "preservedSequences": [
+    {
+      "id": "entry-gold-record",
+      "status": "KEEP_AS_IS",
+      "notes": "Dark desk scene + 'Touch the gold record' click trigger and bottom metadata bar."
+    },
+    {
+      "id": "kinetic-intro-taste",
+      "status": "KEEP_AS_IS",
+      "notes": "Timed 'Taste' -> red horizontal rule -> 'isn't.' sequence with Mute/Skip/Settings."
+    },
+    {
+      "id": "the-man-behind-overlay",
+      "status": "KEEP_AS_IS",
+      "notes": "00:10 timed portrait sequence ('JACK OF ALL TRADES.') with red geometric bar cuts and playback controls."
+    },
+    {
+      "id": "do-the-maths-calculator",
+      "status": "KEEP_AS_IS",
+      "notes": "Interactive USD/PHP ROI calculator with 6 presets and live output updates."
+    }
+  ],
+  "upgrades": {
+    "rightEdgeProgressRail": {
+      "engine": "CSS Scroll-Driven Animation",
+      "timeline": "scroll(root block)",
+      "property": "transform: scaleY(0 -> 1)",
+      "notes": "Replaces JS scroll-event inline DOM updates on the 000-100 vermilion progress rail."
+    },
+    "exhibitionPortalFlip": {
+      "engine": "GSAP Flip",
+      "targets": ["[data-flip-id='hub-websites-apps']", "[data-flip-id='hub-gstudio-series']"],
+      "options": {
+        "duration": 0.75,
+        "ease": "power2.inOut",
+        "absolute": true,
+        "scale": true,
+        "nested": true,
+        "fade": true
+      },
+      "postTransition": [
+        "lenis?.stop() when modal/hub drawer is open; add data-lenis-prevent to inner scroll containers",
+        "Call ScrollTrigger.refresh(true) after hub close or route settle"
+      ]
+    },
+    "headlineSlotSwaps": {
+      "engine": "GSAP SplitText v3.13",
+      "targets": [".display-headline", ".chapter-title"],
+      "options": {
+        "type": "lines",
+        "mask": "lines",
+        "autoSplit": true
+      },
+      "tween": {
+        "yPercent": 105,
+        "duration": 0.7,
+        "stagger": 0.08,
+        "ease": "power3.out"
+      },
+      "ban": "Never apply character-level SplitText to multi-sentence body paragraphs."
+    },
+    "aperturePlateReveals": {
+      "engine": "GSAP ScrollTrigger",
+      "targets": [".poster-man-behind", ".journal-plate-media"],
+      "trigger": {
+        "start": "clamp(top 85%)",
+        "end": "clamp(top 35%)",
+        "scrub": 0.6
+      },
+      "from": { "clipPath": "inset(12% 6% 12% 6%)" },
+      "to": { "clipPath": "inset(0% 0% 0% 0%)" }
+    },
+    "essayReaderPolarityWipe": {
+      "engine": "GSAP Timeline",
+      "trigger": "Click on WRITTEN WORD. row or ?reading=<slug> URL match",
+      "sequence": [
+        "Lock body scroll (lenis?.stop()) and trap keyboard focus inside [role='dialog']",
+        "Wipe right reading column to var(--bg-alabaster) (#F1EDE5) with clip-path reveal (0.55s, expo.inOut)",
+        "Bind 2px Vermilion top reading progress bar inside dialog via CSS animation-timeline: scroll(nearest block)"
+      ]
+    },
+    "velocityCoupledTickerAndRows": {
+      "engine": "GSAP ScrollTrigger.getVelocity() + gsap.quickTo()",
+      "enabledMediaQuery": "(pointer: fine) and (prefers-reduced-motion: no-preference)",
+      "targets": {
+        "provenanceTicker": "Modulate marquee timeScale smoothly from clamped scroll velocity (-3 to +3)",
+        "writingIndexRows": "Subtle clamped skewY (-2deg to +2deg) returning to 0deg on scroll stop"
+      }
+    },
+    "hoverArchivalPlatePreview": {
+      "engine": "Pointer tracking + gsap.quickTo(x, y)",
+      "enabledMediaQuery": "(pointer: fine)",
+      "properties": ["transform", "opacity"],
+      "notes": "Reveals paired B&W museum plate thumbnail on WRITTEN WORD. row hover; disabled on touch devices."
+    },
+    "optionalDesktopGrainOverlay": {
+      "engine": "CSS / Lightweight Canvas",
+      "enabledMediaQuery": "(pointer: fine) and (min-width: 1024px) and (prefers-reduced-motion: no-preference)",
+      "notes": "Ultra-subtle opacity <= 0.04 film grain on Cover Cards 01 and 02 only; omitted on mobile."
+    }
+  },
+  "mobileAndA11y": {
+    "scrollTriggerGlobalConfig": {
+      "ignoreMobileResize": true,
+      "limitCallbacks": true
+    },
+    "iosSafari390x844": {
+      "viewportUnits": "Use svh instead of dvh for pinned and full-viewport sections to prevent address-bar jump.",
+      "smoothScroll": "Disable Lenis on touch/coarse pointers; rely on native iOS momentum scroll.",
+      "stickyRule": "Never place overflow: hidden on any ancestor of a position: sticky element."
+    },
+    "reducedMotion": {
+      "query": "(prefers-reduced-motion: reduce)",
+      "implementation": "Wrap all GSAP timelines inside gsap.matchMedia(). In reduceMotion mode, skip pins, skew, and scrubs; use instant state switches or <= 0.2s opacity fades."
+    }
+  },
+  "qaThresholds": {
+    "viewports": ["1440x900", "1280x800", "390x844"],
+    "coreWebVitals": {
+      "INP_ms": "<= 200",
+      "CLS": "<= 0.1",
+      "LCP_s": "<= 2.5"
+    },
+    "compositorOnlyProperties": ["transform", "opacity", "clip-path"],
+    "willChangeRule": "Never apply global will-change: transform; promote only actively animating elements and clear after transition.",
+    "bugChecks": [
+      "Zero left-edge clipping of 'G. STUDIO' and 'Works.' at 1280x800",
+      "Zero console errors on route/query change (?reading=...)",
+      "All 4 PROVENANCE tabular counters visible in static HTML without JS"
+    ]
+  }
+}
