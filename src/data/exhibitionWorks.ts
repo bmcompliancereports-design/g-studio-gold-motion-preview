@@ -41,8 +41,18 @@ export interface SeriesHubEdition {
   description: string;
   liveUrl?: string;
   suites?: readonly SeriesSuiteDemo[];
+  liveHost?: string;
+  invitations?: readonly UnfoldWeddingInvitation[];
 }
 
+export interface UnfoldWeddingInvitation {
+  number: string;
+  title: string;
+  gesture: string;
+  world: string;
+  summary: string;
+  liveHost: string;
+}
 export interface ExhibitionWork {
   id: string;
   index: string;
@@ -223,15 +233,76 @@ export const STUDIO_WEB_PROJECTS: readonly StudioWebProject[] = [
   },
 ];
 
+export const UNFOLD_WEDDING_INVITATIONS: readonly UnfoldWeddingInvitation[] = [
+  {
+    number: '01',
+    title: 'Habí',
+    gesture: 'PULL WOVEN CORD',
+    world: 'Ilocano Inabel Weave',
+    summary: 'Pull a woven terracotta cord across Ilocano inabel cloth to reveal your names on the loom.',
+    liveHost: 'habi-loom.vercel.app/',
+  },
+  {
+    number: '02',
+    title: 'Hamog',
+    gesture: 'WIPE FOGGED GLASS',
+    world: 'Taal Highland Mist',
+    summary: 'Wipe condensation off cool highland glass to reveal the Lake Taal invitation beneath.',
+    liveHost: 'hamog-gstudio.vercel.app/',
+  },
+  {
+    number: '03',
+    title: 'Escolta Nocturne',
+    gesture: 'TURN BRASS DIAL',
+    world: '1930s Manila Art Deco',
+    summary: 'Rotate a brushed brass dial to part emerald Art Deco doors into an evening reception.',
+    liveHost: 'escolta-nocturne-dial.vercel.app/',
+  },
+  {
+    number: '04',
+    title: 'The Amalfi Beach Club',
+    gesture: 'TAP PARASOL & FILM',
+    world: 'Vermilion Coastal Terrace',
+    summary: 'Step onto a sun-drenched overhead vermilion terrace with live RSVP, attire, and weekend itinerary.',
+    liveHost: 'amalfi-beach-club.vercel.app/?demo=clean',
+  },
+  {
+    number: '05',
+    title: 'Hardin',
+    gesture: 'PART HANGING GARDEN',
+    world: 'Philippine Botanical Canopy',
+    summary: 'Part hanging magnolia, jade vine, waling-waling, and sampaguita blooms to enter the ceremony.',
+    liveHost: 'hardin-gstudio.vercel.app/',
+  },
+  {
+    number: '06',
+    title: 'Casa Intramuros',
+    gesture: 'PUSH CAPIZ DOORS',
+    world: 'Heritage Narra & Capiz',
+    summary: 'Push open old narra and luminous capiz double doors into a timeless walled-city celebration.',
+    liveHost: 'casa-intramuros-gstudio.vercel.app/',
+  },
+  {
+    number: '07',
+    title: 'Casa de Piedra',
+    gesture: 'BREAK WAX SEAL',
+    world: 'Volcanic Stone Herbarium',
+    summary: 'Crack the wax seal on a warm cotton herbarium folio resting on dark volcanic stone.',
+    liveHost: 'casa-de-piedra-nine.vercel.app/?guest=Tita%20Cora&seats=2',
+  },
+];
+
 export const GSTUDIO_SERIES_HUBS: readonly SeriesHubEdition[] = [
   {
     index: '01',
     name: 'Unfold',
     category: 'Interactive Digital Invitations',
     status: 'LIVE',
-    liveUrl: 'https://unfold-gstudioph.netlify.app/',
+    liveHost: 'unfold-seven-ways.vercel.app/seven/',
+    liveUrl: 'https://unfold-seven-ways.vercel.app/seven/',
     description:
-      'Seven tactile, mobile-first wedding and event invitation suites built to be kept — featuring personalized guest URLs, RSVP, calendar export, and bespoke Philippine & international art direction.',
+      'Seven ways to open a wedding invitation — paper-fold intro & 7 interactive covers.',
+    invitations: UNFOLD_WEDDING_INVITATIONS,
     suites: [
       { name: 'Habí', url: 'https://habi-loom.vercel.app/' },
       { name: 'Escolta Nocturne', url: 'https://escolta-nocturne-dial.vercel.app/' },
