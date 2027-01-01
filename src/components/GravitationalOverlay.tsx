@@ -395,7 +395,7 @@ export const GravitationalOverlay: React.FC<GravitationalOverlayProps> = ({
 
     const scrub = typeof location !== 'undefined' && /[?&]scrub\b/.test(location.search);
     // ~3.5s, continuous. Every phase hands straight to the next.
-    const DEVOUR = 2.75;
+    const DEVOUR = 2.95;
     const tl = gsap.timeline({
       paused: true,
       onComplete: () => { if (!disposed) onAwakeningReadyRef.current(); },
@@ -423,16 +423,16 @@ export const GravitationalOverlay: React.FC<GravitationalOverlayProps> = ({
     tl.to(state, { safe: 0, duration: DEVOUR - 0.75, ease: 'power1.in' }, 0.75)
       .to(state, { suck: 1, duration: DEVOUR - 0.75, ease: 'power2.in' }, 0.75);
 
-    // Step 4: CRT power-off across the whole black viewport (2.75 - 3.5s).
+    // Step 4: Old-TV CRT power-off across the whole black viewport (unmistakable on mobile & desktop).
     tl.call(() => { if (!disposed && sfxEnabled) analogAudio.playCrtShutdown(); }, [], DEVOUR)
-      .set(state, { crtOn: 1, bandH: 0.8, bandW: 2.4, bandI: 1, glitch: 0 }, DEVOUR)
-      .to(state, { bandH: 0.0011, duration: 0.13, ease: 'power3.in' }, DEVOUR + 0.03)
-      .to(state, { bandW: 0.0, duration: 0.12, ease: 'power3.in' }, DEVOUR + 0.2)
-      .to(state, { flare: 1, duration: 0.05, ease: 'power2.out' }, DEVOUR + 0.29)
-      .to(state, { bandI: 0, duration: 0.05 }, DEVOUR + 0.31)
-      .to(state, { flare: 0, duration: 0.42, ease: 'power2.out' }, DEVOUR + 0.33)
-      .call(() => { if (!disposed) setInBlackout(true); }, [], DEVOUR + 0.75)
-      .to({}, { duration: 0.45 }, DEVOUR + 0.75);   // a breath of silence before the statement
+      .set(state, { crtOn: 1, bandH: 0.85, bandW: 2.4, bandI: 1.15, glitch: 0 }, DEVOUR)
+      .to(state, { bandH: 0.0055, duration: 0.22, ease: 'power3.in' }, DEVOUR + 0.04)
+      .to(state, { bandW: 0.0, duration: 0.2, ease: 'power3.in' }, DEVOUR + 0.36)
+      .to(state, { flare: 1.35, duration: 0.08, ease: 'power2.out' }, DEVOUR + 0.5)
+      .to(state, { bandI: 0, duration: 0.08 }, DEVOUR + 0.52)
+      .to(state, { flare: 0, duration: 0.55, ease: 'power2.out' }, DEVOUR + 0.58)
+      .call(() => { if (!disposed) setInBlackout(true); }, [], DEVOUR + 1.15)
+      .to({}, { duration: 0.4 }, DEVOUR + 1.15);   // a breath of silence before the statement
 
     // QA only: ?scrub exposes the timeline so frames can be inspected at exact times.
     if (scrub) {
