@@ -1,15 +1,16 @@
 @import "tailwindcss";
+@import "./styles/tokens.css";
 
 @theme {
   --font-display: "Archivo", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-serif-editorial: "Cormorant Garamond", Georgia, serif;
   --font-mono-index: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
-  --color-obsidian: #070707;
+  --color-obsidian: #050505;
   --color-charcoal: #0C0C0C;
-  --color-alabaster: #F2EFE9;
-  --color-stone-muted: #96918A;
+  --color-alabaster: #F1EDE5;
+  --color-stone-muted: #BDBCBA;
   --color-stone-dim: #6E6A64;
-  --color-vermilion: #D43522;
+  --color-vermilion: #DB2E29;
   --color-vermilion-deep: #B52919;
 }
 
