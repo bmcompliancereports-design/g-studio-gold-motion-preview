@@ -341,8 +341,15 @@ export const ProjectDetailOverlay: React.FC<ProjectDetailOverlayProps> = ({
                         <div className="p-5 flex-1 flex flex-col justify-between gap-4">
                           <div>
                             <div className="flex items-center justify-between gap-2 font-mono-index text-[10px] tracking-[0.14em] text-[#BDBCBA]">
-                              <span>
-                                <span className="text-[#DB2E29]">{proj.index}</span> · {proj.sector.toUpperCase()}
+                              <span className="flex items-center gap-2 flex-wrap">
+                                <span>
+                                  <span className="text-[#DB2E29]">{proj.index}</span> · {proj.sector.toUpperCase()}
+                                </span>
+                                {proj.badge && (
+                                  <span className="font-mono-index text-[9.5px] tracking-[0.12em] uppercase px-2 py-0.5 border border-[#DB2E29]/60 text-[#F2EFE9]">
+                                    {proj.badge}
+                                  </span>
+                                )}
                               </span>
                               <span>{proj.year}</span>
                             </div>
@@ -352,6 +359,16 @@ export const ProjectDetailOverlay: React.FC<ProjectDetailOverlayProps> = ({
                             <p className="mt-1.5 text-[13.5px] leading-[1.55] text-[#DEDAD2]">
                               {proj.outcome}
                             </p>
+                            {proj.liveHost && (
+                              <a
+                                href={`https://${proj.liveHost}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-block mt-4 font-mono-index text-[10.5px] tracking-[0.14em] uppercase px-3.5 py-2 border border-[#DB2E29] text-[#F2EFE9] hover:bg-[#DB2E29] transition-colors"
+                              >
+                                Open Live Site ↗
+                              </a>
+                            )}
                           </div>
                           <div className="pt-3 border-t border-[#F2EFE9]/10 flex flex-wrap gap-2">
                             {proj.deliverables.map((tag) => (
@@ -388,8 +405,18 @@ export const ProjectDetailOverlay: React.FC<ProjectDetailOverlayProps> = ({
                         <span className="text-[13px] text-[#9A958D] md:col-span-5">
                           {proj.outcome}
                         </span>
-                        <span className="font-mono-index text-[11px] text-[#6E6A64] md:col-span-1 md:text-right">
-                          {proj.year}
+                        <span className="font-mono-index text-[11px] text-[#6E6A64] md:col-span-1 md:text-right flex md:flex-col items-baseline md:items-end justify-between gap-1">
+                          <span>{proj.year}</span>
+                          {proj.liveHost && (
+                            <a
+                              href={`https://${proj.liveHost}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="font-mono-index text-[10.5px] text-[#DB2E29] hover:text-[#F2EFE9]"
+                            >
+                              LIVE ↗
+                            </a>
+                          )}
                         </span>
                       </div>
                     ))}
@@ -438,16 +465,28 @@ export const ProjectDetailOverlay: React.FC<ProjectDetailOverlayProps> = ({
                         {edition.description}
                       </p>
 
-                      {edition.highlights && (
+                      {edition.suites && (
                         <div className="mt-4 flex flex-wrap gap-2">
-                          {edition.highlights.map((suite) => (
-                            <span
-                              key={suite}
-                              className="font-mono-index text-[10px] tracking-[0.1em] text-[#DEDAD2] border border-[#F2EFE9]/14 px-2.5 py-1"
-                            >
-                              {suite}
-                            </span>
-                          ))}
+                          {edition.suites.map((suite) =>
+                            suite.url ? (
+                              <a
+                                key={suite.name}
+                                href={suite.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="font-mono-index text-[10px] tracking-[0.1em] text-[#F2EFE9] border border-[#DB2E29]/60 hover:bg-[#DB2E29] px-2.5 py-1 transition-colors"
+                              >
+                                {suite.name} ↗
+                              </a>
+                            ) : (
+                              <span
+                                key={suite.name}
+                                className="font-mono-index text-[10px] tracking-[0.1em] text-[#96918A] border border-[#F2EFE9]/14 px-2.5 py-1"
+                              >
+                                {suite.name}
+                              </span>
+                            )
+                          )}
                         </div>
                       )}
 
