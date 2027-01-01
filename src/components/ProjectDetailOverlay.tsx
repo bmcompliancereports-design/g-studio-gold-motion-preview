@@ -5,6 +5,7 @@ import {
   GSTUDIO_SERIES_HUBS,
   ProjectSector,
   STUDIO_WEB_PROJECTS,
+  UNFOLD_WEDDING_INVITATIONS,
 } from '../data/exhibitionWorks';
 import { EASE_EXIT, EASE_OUT, maskRise } from '../motion/editorial';
 
@@ -430,6 +431,7 @@ export const ProjectDetailOverlay: React.FC<ProjectDetailOverlayProps> = ({
                 {GSTUDIO_SERIES_HUBS.map((edition) => {
                   const isLive = edition.status === 'LIVE';
                   return (
+                    <React.Fragment key={edition.index}>
                     <div
                       key={edition.index}
                       className={`p-6 md:p-7 border ${
@@ -498,11 +500,62 @@ export const ProjectDetailOverlay: React.FC<ProjectDetailOverlayProps> = ({
                             rel="noopener noreferrer"
                             className="inline-block font-mono-index text-[11px] tracking-[0.14em] uppercase px-4 py-2 border border-[#DB2E29] text-[#F2EFE9] hover:bg-[#DB2E29] transition-colors"
                           >
-                            Open {edition.name} Hub ↗
+                            {edition.index === '01' ? 'Open Creative Hub ↗' : `Open ${edition.name} Hub ↗`}
                           </a>
                         </div>
                       )}
                     </div>
+                    {edition.index === '01' && (
+                      <section className="space-y-4">
+                        <div className="flex items-baseline justify-between border-b border-[#F2EFE9]/14 pb-3">
+                          <h3 className="font-mono-index text-[11px] tracking-[0.16em] text-[#DB2E29] uppercase">
+                            INDIVIDUAL WEDDING DIGITAL INVITATIONS · 01 TO 07
+                          </h3>
+                          <span className="font-mono-index text-[10px] tracking-[0.12em] text-[#96918A] uppercase">
+                            {UNFOLD_WEDDING_INVITATIONS.length} SUITES
+                          </span>
+                        </div>
+                        <div className={`grid gap-4 ${isMobile ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3'}`}>
+                          {UNFOLD_WEDDING_INVITATIONS.map((invite) => (
+                            <article
+                              key={invite.number}
+                              className="flex flex-col justify-between p-5 border border-[#F2EFE9]/14 bg-[#090909] hover:border-[#DB2E29]/60 transition-colors"
+                            >
+                              <div>
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="font-mono-index text-[11px] tracking-[0.14em] text-[#DB2E29]">
+                                    {invite.number}
+                                  </span>
+                                  <span className="font-mono-index text-[9.5px] tracking-[0.12em] text-[#F2EFE9] border border-[#F2EFE9]/20 px-2 py-0.5 uppercase">
+                                    {invite.gesture}
+                                  </span>
+                                </div>
+                                <h4 className="mt-3 font-display text-[20px] font-light tracking-[-0.02em] text-[#F2EFE9]">
+                                  {invite.title}
+                                </h4>
+                                <p className="mt-1 font-mono-index text-[10px] tracking-[0.12em] text-[#96918A] uppercase">
+                                  {invite.world}
+                                </p>
+                                <p className="mt-2.5 text-[13px] leading-[1.55] text-[#BDBCBA]">
+                                  {invite.summary}
+                                </p>
+                              </div>
+                              <div className="mt-4 pt-3 border-t border-[#F2EFE9]/10">
+                                <a
+                                  href={`https://${invite.liveHost}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-block font-mono-index text-[10.5px] tracking-[0.14em] uppercase px-3.5 py-2 border border-[#DB2E29] text-[#F2EFE9] hover:bg-[#DB2E29] transition-colors"
+                                >
+                                  Open Invitation ↗
+                                </a>
+                              </div>
+                            </article>
+                          ))}
+                        </div>
+                      </section>
+                    )}
+                    </React.Fragment>
                   );
                 })}
               </div>
